@@ -1,0 +1,20 @@
+{
+  "name": "can-i-camp-here",
+  "version": "1.0.0",
+  "description": "A web application to check if camping is legal at any location",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "start-alt": "python -m SimpleHTTPServer 8000"
+  },
+  "keywords": [
+    "camping",
+    "blm",
+    "national-forest",
+    "outdoor",
+    "recreation",
+    "maps"
+  ],
+  "author": "",
+  "license": "MIT"
+}

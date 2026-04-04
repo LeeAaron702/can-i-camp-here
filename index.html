@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Can I Camp Here? - Camping Legality Checker</title>
+    <link rel="stylesheet" href="lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Can I Camp Here?</h1>
+            <p>Drop a pin to check if camping is legally allowed at that location</p>
+        </header>
+
+        <div class="main-content">
+            <div id="map"></div>
+            
+            <div class="controls">
+                <button id="useMyLocation" class="btn btn-primary">
+                    Use My Location
+                </button>
+                <button id="clearPin" class="btn btn-secondary">
+                    Clear Pin
+                </button>
+            </div>
+
+            <div id="results" class="results hidden">
+                <h2>Results</h2>
+                <div id="resultsContent">
+                    <div class="loading">Checking camping legality...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="lib/leaflet/leaflet.js"></script>
+    <script src="lib/federal_land_cache.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
