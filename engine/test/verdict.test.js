@@ -95,9 +95,10 @@ test('a rules file can never make private, tribal, DOD or DOE land a yes', () =>
   }
 });
 
-test('wilderness on BLM: yes, and the headline says on foot, no vehicles', () => {
+test('wilderness on BLM: check (walk in only), and the headline says on foot, no vehicles', () => {
   const r = v(39.075, -116.925);
-  assert.strictEqual(r.answer, 'yes');
+  assert.strictEqual(r.answer, 'check');
+  assert.strictEqual(r.reasons[0].ruleId, 'foot-only');
   assert.match(r.headline, /foot/i);
   assert.match(r.headline, /no vehicles/i);
   assert.deepStrictEqual(r.overlays, [{ kind: 'WILDERNESS', name: 'Made Up Wilderness' }]);
@@ -164,7 +165,7 @@ test('nearest MVUM road within 300 m is reported with distance and season', () =
   assert.ok(near.nearestRoad);
   assert.strictEqual(near.nearestRoad.name, 'Ridge Road');
   assert.ok(Math.abs(near.nearestRoad.meters - 111) < 5, String(near.nearestRoad.meters));
-  assert.strictEqual(near.nearestRoad.dispersed, null);
+  assert.ok(!('dispersed' in near.nearestRoad));   // the published map data has no such field
   const txt = near.reasons.find((x) => x.ruleId === 'mvum-road').text;
   assert.match(txt, /closed to vehicles/);          // 24 December is outside 05/01-11/30
   const far = v(39.26, -116.35);                   // about 1.1 km away
@@ -215,4 +216,112 @@ test('every default rule is well formed', () => {
     assert.ok(r.id && r.applies && r.headline && r.text, r.id);
     assert.ok(['yes', 'no', 'check'].includes(r.answer), r.id);
   }
+});
+
+// ---------- round two: unit rules, closures, forest land, state and local land, water ----------
+
+const R2 = { rules: [
+  { id: 'r-blm', applies: { cls: 'BLM' }, answer: 'yes', headline: 'Yes: BLM', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: { days: 14, window_days: 28, move_miles: 25 } },
+  { id: 'r-usfs', applies: { cls: 'USFS' }, answer: 'yes', headline: 'Yes: forest', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: { days: 14, window_days: 30, move_miles: null } },
+  { id: 'r-wild', applies: { kind: 'WILDERNESS' }, answer: 'yes', headline: 'On foot only', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-dev-yes', applies: { kind: 'DEVELOPED_REC' }, answer: 'yes', headline: 'Yes (wrongly) at a developed site', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-valley', applies: { unit: 'Made Up Valley Camping Closure' }, aliases: ['Made Up Valley', 'Made Up Valley Disposal Boundary'], answer: 'no', headline: 'No: valley closure', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-monument', applies: { unit: 'Open Monument' }, answer: 'yes', headline: 'Yes: monument', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-nra', applies: { unit: 'Made Up Mountains National Recreation Area' }, aliases: ['Made Up Mountains NRA'], answer: 'check', headline: 'Check: recreation area', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-basin', applies: { unit: 'Made Up Basin Management Unit' }, aliases: ['Made Up Basin'], answer: 'no', headline: 'No: basin', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+  { id: 'r-park', applies: { unit: 'Made Up Fossil Beds National Monument' }, answer: 'no', headline: 'No: day use only', text: 't', cite: 'c', source_url: '', checked: '2026-12-24', stay: null },
+] };
+const ov = (props, w, s, e, n) => Object.assign(poly(props, w, s, e, n), { src: 'ov' });
+function pack2(ownExtra, ovExtra) {
+  const p = makePack();
+  p.ownership.features = p.ownership.features.concat(ownExtra || []);
+  p.overlays.features = p.overlays.features.concat(ovExtra || []);
+  return p;
+}
+
+test('a unit rule fires through its aliases, on an overlay name and on a land name', () => {
+  assert.ok(_internals.unitMatches(_internals.unitNames(R2.rules[4]), ['Made Up Valley']));
+  assert.ok(!_internals.unitMatches(_internals.unitNames(R2.rules[4]), ['Made Up Valley East']));   // never a substring
+  const p = pack2([], [ov({ kind: 'SPECIAL_RULE', name: 'Made Up Valley', unit: 'BLM' }, -116.9, 39.3, -116.85, 39.35)]);
+  const r = v(39.325, -116.875, p, R2);
+  assert.strictEqual(r.answer, 'no');
+  assert.strictEqual(r.reasons[0].ruleId, 'r-valley');
+  const land = pack2([poly({ cls: 'NPS', name: 'Made Up Fossil Beds National Monument' }, -116.1, 39.5, -116, 40)]);
+  assert.strictEqual(v(39.75, -116.05, land, R2).answer, 'no');
+  assert.strictEqual(v(39.75, -116.05, land, R2).reasons[0].ruleId, 'r-park');
+});
+
+test('an overlay that carries a rule id uses that rule whatever it is called', () => {
+  const p = pack2([], [ov({ kind: 'NO_CAMP', name: 'Urban interface zone 3', unit: 'BLM', rule: 'r-valley' }, -116.9, 39.3, -116.85, 39.35)]);
+  const r = v(39.325, -116.875, p, R2);
+  assert.strictEqual(r.answer, 'no');
+  assert.strictEqual(r.reasons[0].ruleId, 'r-valley');
+  // a rule id that is not in the rules file falls back to the kind rule: still a no for NO_CAMP
+  const q = pack2([], [ov({ kind: 'NO_CAMP', name: 'Zone', unit: 'BLM', rule: 'gone' }, -116.9, 39.3, -116.85, 39.35)]);
+  assert.strictEqual(v(39.325, -116.875, q, R2).answer, 'no');
+});
+
+test('wilderness is check (walk in only) even when the rules file says yes, on BLM and on forest land', () => {
+  const p = pack2([], [ov({ kind: 'WILDERNESS', name: 'Forest Wilderness', unit: 'USFS' }, -116.3, 39.05, -116.25, 39.1)]);
+  for (const [lat, lon] of [[39.075, -116.925], [39.075, -116.275]]) {
+    const r = v(lat, lon, p, R2);
+    assert.strictEqual(r.answer, 'check');
+    assert.match(r.headline, /foot/i);
+  }
+});
+
+test('ordinary forest land takes the forest rule; a recreation area or basin unit overrides it', () => {
+  const p = pack2([poly({ cls: 'USFS', name: 'Made Up Basin Management Unit' }, -116.1, 39.5, -116, 40)],
+    [ov({ kind: 'NRA', name: 'Made Up Mountains National Recreation Area', unit: 'Made Up Mountains National Recreation Area' }, -116.2, 39.3, -116.1, 39.4)]);
+  assert.strictEqual(v(39.15, -116.45, p, R2).answer, 'yes');           // plain forest, no road nearby
+  assert.strictEqual(v(39.35, -116.15, p, R2).answer, 'check');         // inside the recreation area
+  assert.strictEqual(v(39.35, -116.15, p, R2).reasons[0].ruleId, 'r-nra');
+  assert.strictEqual(v(39.75, -116.05, p, R2).answer, 'no');            // the basin unit, by land name
+});
+
+test('a unit yes does not open land of a class with no general camping rule', () => {
+  const p = pack2([poly({ cls: 'STATE', name: 'State land' }, -116.1, 39.5, -116, 40), poly({ cls: 'LOCAL', name: 'County park' }, -116.1, 39.5, -116, 40)],
+    [ov({ kind: 'NM', name: 'Open Monument', unit: 'Open Monument' }, -116.1, 39.5, -116, 40)]);
+  p.ownership.features.pop();                                             // state only
+  assert.strictEqual(v(39.75, -116.05, p, R2).answer, 'check');
+  assert.strictEqual(v(39.425, -116.9, p, R2).answer, 'yes');           // the same monument on BLM land
+  const q = pack2([poly({ cls: 'LOCAL', name: 'County park' }, -116.1, 39.5, -116, 40)],
+    [ov({ kind: 'NM', name: 'Open Monument', unit: 'Open Monument' }, -116.1, 39.5, -116, 40)]);
+  assert.strictEqual(v(39.75, -116.05, q, R2).answer, 'check');
+});
+
+test('a developed recreation site is never a yes, even if a rule says so', () => {
+  const r = v(39.055, -116.595, makePack(), R2);
+  assert.strictEqual(r.answer, 'check');
+  assert.strictEqual(r.reasons[0].ruleId, 'developed-site');
+});
+
+test('a yes within 30 m of a no-camping overlay becomes check; 200 m away it stays yes', () => {
+  const p = pack2([], [ov({ kind: 'NO_CAMP', name: 'Made Up Valley', unit: 'BLM' }, -116.9, 39.3, -116.85, 39.35)]);
+  const edge = v(39.325, -116.9002, p, R2);                              // about 17 m west of the area
+  assert.strictEqual(edge.answer, 'check');
+  assert.strictEqual(edge.reasons[0].ruleId, 'boundary');
+  assert.strictEqual(v(39.325, -116.9024, p, R2).answer, 'yes');        // about 200 m west
+  assert.strictEqual(v(39.325, -116.899, p, R2).answer, 'no');          // inside
+});
+
+test('water mapped over public land is no, with no ownership-conflict note', () => {
+  const p = pack2([poly({ cls: 'WATER', name: 'Made Up Lake' }, -116.95, 39.3, -116.9, 39.35)]);
+  const r = v(39.325, -116.925, p, R2);
+  assert.strictEqual(r.answer, 'no');
+  assert.strictEqual(r.land.cls, 'WATER');
+  assert.ok(!r.reasons.some((x) => x.ruleId === 'ownership-conflict'));
+});
+
+test('state parks, wildlife areas, other state land and local land are check, never yes or private', () => {
+  const p = makePack();
+  p.ownership.features = [
+    poly({ cls: 'STATE_PARK', name: 'Made Up State Park' }, -117, 39, -116.8, 39.2),
+    poly({ cls: 'STATE_WILDLIFE', name: 'Made Up Wildlife Management Area' }, -116.8, 39, -116.6, 39.2),
+    poly({ cls: 'STATE', name: 'State land' }, -116.6, 39, -116.4, 39.2),
+    poly({ cls: 'LOCAL', name: 'Made Up County Park' }, -116.4, 39, -116.2, 39.2),
+  ];
+  for (const lon of [-116.9, -116.7, -116.5, -116.3]) assert.strictEqual(v(39.1, lon, p).answer, 'check', String(lon));
+  assert.strictEqual(v(39.1, -116.3, p).land.cls, 'LOCAL');
+  assert.deepStrictEqual(v(39.1, -116.9, p).overlays, [{ kind: 'STATE_PARK', name: 'Made Up State Park' }]);
 });
