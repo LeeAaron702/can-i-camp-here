@@ -1018,6 +1018,7 @@ async function loadAll() {
   pack.roads = await loadFeatures(files.roads, 'roads.json');
   S.layers.roads = await project(pack.roads.features, 'id', 'line');
   S.ver++; invalidate();
+  try { pack.context = await getJson('pack/context.json'); } catch (e) { pack.context = null; }
   try { S.rules = await getJson('rules.json'); } catch (e) { S.rules = { rules: [] }; }
   for (var i = 0; i < 40 && !engine(); i++) await new Promise(function (r) { setTimeout(r, 100); });
   S.pack = pack; S.ready = true;

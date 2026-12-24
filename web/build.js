@@ -98,6 +98,12 @@ PACK_FILES.forEach(function (name) {
   manifest.files[name] = { parts: parts, bytes: bytes };
   bytes.forEach(function (b) { manifest.totalBytes += b; });
 });
+// Built-up context (optional): small, copied whole.
+var ctxPath = path.join(pack.path, 'context.json');
+if (exists(ctxPath)) {
+  fs.writeFileSync(path.join(DIST, 'pack', 'context.json'), JSON.stringify(JSON.parse(fs.readFileSync(ctxPath, 'utf8'))));
+  manifest.context = 'context.json';
+}
 fs.writeFileSync(path.join(DIST, 'pack', 'manifest.json'), JSON.stringify(manifest));
 
 var bad = false;
