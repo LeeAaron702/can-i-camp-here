@@ -19,9 +19,12 @@
   var NEVER_YES = { PRIVATE: 1, TRIBAL: 1, DOD: 1, DOE: 1, UNKNOWN: 1, WATER: 1 };
   // A yes needs positive evidence: land of a class that has a general dispersed-camping rule.
   var OPEN = { BLM: 1, USFS: 1 };
-  // Overlays that cap the answer at "check" whatever a rule says: you cannot drive to a camp in
-  // designated wilderness, and a developed site means marked sites only.
-  var CAP_CHECK = { WILDERNESS: 1, DEVELOPED_REC: 1 };
+  // Developed recreation overlays carry a `site` field (camp, dispersed, trailhead, day_use, other).
+  // A dispersed camping area or a plain trailhead does not downgrade a yes; a day-use site is a no;
+  // everything else (and a feature with no site field) caps at "check": marked sites only.
+  var SITE_OPEN = { dispersed: 1, trailhead: 1 };
+  // What counts as "one of its sites" inside a designated-sites-only unit (rule.outside_listed_sites).
+  var SITE_LISTED = { camp: 1, dispersed: 1 };
 
   var BLM_URL = 'https://www.ecfr.gov/current/title-43/section-8365.1-2';
   var FS_URL = 'https://www.ecfr.gov/current/title-36/part-261';
@@ -261,7 +264,7 @@
 
   function ruleKey(r) {
     var a = r.applies || {};
-    return a.unit ? 'unit:' + norm(a.unit) : a.kind ? 'kind:' + a.kind : a.cls ? 'cls:' + a.cls : 'id:' + r.id;
+    return a.unit ? 'unit:' + norm(a.unit) : a.kind ? 'kind:' + a.kind + (a.site ? ':' + a.site : '') : a.cls ? 'cls:' + a.cls : 'id:' + r.id;
   }
 
   // The rules file overrides the built-in defaults key by key (same class, kind or unit).
@@ -291,12 +294,37 @@
   function pick(all, test) { var o = []; for (var i = 0; i < all.length; i++) if (test(all[i].applies || {}, all[i])) o.push(all[i]); return o; }
 
   // Rule for one piece of land or one overlay: a unit rule beats the class or kind rule.
-  function ruleFor(all, key, value, names, ruleId) {
+  // A kind rule may be narrowed to one site type (applies: {kind: 'DEVELOPED_REC', site: 'day_use'});
+  // it then beats the plain kind rule for that site type and never applies to another.
+  function ruleFor(all, key, value, names, ruleId, site) {
     if (ruleId) { var byId = pick(all, function (a, r) { return r.id === ruleId; }); if (byId.length) return { rule: strictest(byId), unit: true }; }
     var units = pick(all, function (a, r) { return a.unit && unitMatches(unitNames(r), names) && (!a[key] || a[key] === value); });
     if (units.length) return { rule: strictest(units), unit: true };
-    var gen = pick(all, function (a) { return !a.unit && a[key] === value; });
+    if (site) {
+      var bySite = pick(all, function (a) { return !a.unit && a[key] === value && a.site === site; });
+      if (bySite.length) return { rule: strictest(bySite), unit: false, site: true };
+    }
+    var gen = pick(all, function (a) { return !a.unit && a[key] === value && !a.site; });
     return { rule: strictest(gen), unit: false };
+  }
+
+  function ruleById(all, id) { for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+
+  // ---------- built-up context (context.json) ----------
+
+  // Share (0..1) of private + local-government land within about 1.5 km, from the pack's grid; null when
+  // the pack has no grid. Rows are run-length coded: a letter per level, then the run length if over 1.
+  function builtUp(pack, lon, lat) {
+    var c = pack.context || (pack.meta && pack.meta.context), b = c && c.builtup;
+    if (!b || !b.rows || !b.dx || !b.dy) return null;
+    var i = Math.floor((lon - b.w) / b.dx), j = Math.floor((lat - b.s) / b.dy);
+    if (i < 0 || j < 0 || i >= b.nx || j >= b.rows.length) return { share: 0, threshold: b.threshold, radius_m: b.radius_m };
+    var row = b.rows[j], x = 0, level = 0, re = /([a-z])(\d*)/g, m;
+    while ((m = re.exec(row))) {
+      x += m[2] ? +m[2] : 1;
+      if (i < x) { level = m[1].charCodeAt(0) - 97; break; }
+    }
+    return { share: level / (b.levels || 20), threshold: b.threshold, radius_m: b.radius_m || 1500, src: b.src };
   }
 
   // ---------- land lookup ----------
@@ -319,7 +347,18 @@
       if (NEVER_YES[list[i].cls] && ans === 'yes') ans = 'check';
       if (!worst || RANK[ans] > RANK[worst.answer]) worst = { answer: ans, rule: r.rule, unit: r.unit, f: list[i] };
     }
+    worst.away = outsideAnswer(worst.rule, worst.f.cls, worst.answer) || worst.answer;   // away from any listed site
     return worst;
+  }
+
+  // The answer a designated-sites-only rule gives at a spot that is not one of its sites, or null when
+  // the rule has no such field. Tribal land is a no away from a designated campground whatever the
+  // rule's general answer is.
+  function outsideAnswer(rule, cls, answer) {
+    var out = rule && rule.outside_listed_sites;
+    if (RANK[out] === undefined) out = null;
+    if (!out && cls === 'TRIBAL' && answer !== 'no') out = 'no';
+    return out;
   }
 
   function sourceDate(pack, src) {
@@ -392,10 +431,23 @@
     // 3. Rules: one for the land, one per overlay; a unit rule beats a class or kind rule.
     var applied = [];
     var ovRules = ovs.map(function (o) {
-      var r = ruleFor(all, 'kind', o.kind, [o.name, o.unit], o.rule);
-      return { o: o, rule: r.rule, unit: r.unit };
+      var r = ruleFor(all, 'kind', o.kind, [o.name, o.unit], o.rule, o.site);
+      // A unit of another owner laid over this land (the two sources disagree): that owner's class
+      // rule applies when it is at least as strict as the generic one (tribal and military: no).
+      if (!r.unit && o.cls) {
+        var rc = ruleFor(all, 'cls', o.cls, [o.name, o.unit]);
+        if (rc.rule && (!r.rule || RANK[rc.rule.answer] >= RANK[r.rule.answer])) r = { rule: rc.rule, unit: false, cls: o.cls };
+      }
+      return { o: o, rule: r.rule, unit: r.unit, site: r.site, cls: r.cls };
     });
     var unitFromOverlay = ovRules.some(function (x) { return x.unit && x.rule; });
+    // A recreation management area with no rule of its own is a planning zone: the rule of the named
+    // unit it lies in (a conservation area, monument or named ACEC with its own rule) speaks for it.
+    ovRules = ovRules.filter(function (x) { return !(x.o.rec === 'srma' && !x.unit && unitFromOverlay); });
+    // A dispersed camping area or plain trailhead is information, not a restriction.
+    var openSites = ovRules.filter(function (x) { return x.o.kind === 'DEVELOPED_REC' && SITE_OPEN[x.o.site] && !x.unit && !x.site; });
+    ovRules = ovRules.filter(function (x) { return openSites.indexOf(x) < 0; });
+    var listed = ovs.filter(function (o) { return o.kind === 'DEVELOPED_REC' && SITE_LISTED[o.site || 'camp']; })[0];
     var landCounts = true;
     // A unit rule for the designation the point sits in replaces the generic agency rule,
     // but never for land that can never be a yes.
@@ -405,8 +457,29 @@
     if (la.rule && landCounts) applied.push({ rule: la.rule, answer: la.answer, date: sourceDate(pack, la.f.src), land: true });
     else if (!la.rule) applied.push({ rule: null, answer: 'check', land: true });
     ovRules.forEach(function (x) {
-      if (x.rule) applied.push({ rule: x.rule, answer: x.rule.answer, date: sourceDate(pack, x.o.src), ov: x.o });
+      if (x.rule) applied.push({ rule: x.rule, answer: x.rule.answer, date: sourceDate(pack, x.o.src), ov: x.o, cls: x.cls });
       else applied.push({ rule: null, answer: 'check', ov: x.o });
+    });
+    applied.forEach(function (a) {
+      // Day-use site: no overnight camping, whatever the general developed-site rule says.
+      if (a.ov && a.ov.kind === 'DEVELOPED_REC' && a.ov.site === 'day_use' && a.answer !== 'no') {
+        a.answer = 'no'; a.headline = 'No: day-use site, no overnight camping';
+        a.extra = 'This is a day-use site: no overnight camping here.';
+      }
+      // Designated-sites-only unit: at one of its sites the rule's own answer stands (never better
+      // than check); anywhere else in the unit the rule's outside_listed_sites answer applies.
+      var out = a.rule ? outsideAnswer(a.rule, a.ov ? a.cls : cls, a.answer) : null;
+      if (!out || (a.ov && a.ov.kind === 'DEVELOPED_REC')) return;
+      var where = a.ov ? (a.ov.name || a.ov.kind) : res.land.name;
+      if (listed) {
+        if (a.answer === 'yes') a.answer = 'check';
+        a.extra = 'You are at ' + (listed.name || 'a designated site') + ': camp only in a marked site; fees and stay limits may apply.';
+      } else {
+        a.answer = out; a.outside = true;
+        a.extra = 'This spot is not at a campground or designated site on the map.';
+        if (out === 'no') a.headline = 'No: ' + where + ' allows camping only at its designated sites, and this is not one';
+        else if (out === 'check') a.headline = 'Check first: ' + where + ' allows camping only at designated sites';
+      }
     });
 
     var answer = 'yes', lead = null;
@@ -415,13 +488,18 @@
       if (!lead || RANK[a.answer] > RANK[answer]) { answer = a.answer; lead = a; }
     });
     // Same strictness: the land rule leads unless an overlay adds a restriction worth the headline.
-    var headline = lead && lead.rule ? lead.rule.headline : 'Check first: no rule on file for this land';
+    var headline = lead && lead.rule ? (lead.headline || lead.rule.headline) : 'Check first: no rule on file for this land';
     var landApplied = applied.filter(function (a) { return a.land; })[0];
 
     applied.sort(function (a, b) { return RANK[b.answer] - RANK[a.answer]; });
     applied.forEach(function (a) {
-      if (a.rule) res.reasons.push(reasonFrom(a.rule, a.date, a.ov ? '[' + (a.ov.name || a.ov.kind) + ']' : '[' + res.land.name + ']'));
+      if (a.rule) res.reasons.push(reasonFrom(a.rule, a.date, (a.ov ? '[' + (a.ov.name || a.ov.kind) + ']' : '[' + res.land.name + ']') + (a.extra ? ' ' + a.extra : '')));
       else res.reasons.push(note('no-rule', 'No rule is on file for ' + (a.ov ? a.ov.kind + ' ' + (a.ov.name || '') : cls) + '; check with the managing agency.', built));
+    });
+    openSites.forEach(function (x) {
+      res.reasons.push(note('rec-site-info', 'You are at or next to ' + (x.o.name || 'a recreation site') + (x.o.site === 'dispersed'
+        ? ', a dispersed camping area: camping here follows the general rule for this land.'
+        : ', a trailhead or staging area with no fee: it does not change the general rule for this land. Do not block the parking area, and obey any posted no-camping sign.'), sourceDate(pack, x.o.src)));
     });
 
     // Stay limit: from the strictest rule that carries one, preferring unit rules.
@@ -436,7 +514,7 @@
     }
     // A yes needs positive evidence: open-class land (BLM or national forest) whose own rule,
     // or the rule of the unit it lies in, says yes. Anything else is at best a check.
-    if (answer === 'yes' && (!OPEN[cls] || la.answer !== 'yes' && landCounts)) {
+    if (answer === 'yes' && (!OPEN[cls] || (la.answer !== 'yes' || la.away !== 'yes') && landCounts)) {
       answer = 'check'; headline = 'Check first: no general camping rule covers this land';
       res.reasons.unshift(note('no-positive-evidence', 'Nothing on file says dispersed camping is allowed on this land (' + res.land.name + '). Check with the managing agency.', built));
     }
@@ -444,7 +522,7 @@
     // 5. Wilderness, developed sites and study areas.
     var wild = ovs.filter(function (o) { return o.kind === 'WILDERNESS'; })[0];
     var wsa = ovs.filter(function (o) { return o.kind === 'WSA'; })[0];
-    var dev = ovs.filter(function (o) { return o.kind === 'DEVELOPED_REC'; })[0];
+    var dev = ovs.filter(function (o) { return o.kind === 'DEVELOPED_REC' && !SITE_OPEN[o.site]; })[0];
     if (answer === 'yes' && dev) {
       answer = 'check'; headline = 'Check first: developed recreation site, marked sites only';
       res.reasons.unshift(note('developed-site', 'You are at or next to ' + (dev.name || 'a developed recreation site') + '. Camp only in a marked site there, or move well away from it.', sourceDate(pack, dev.src)));
@@ -456,14 +534,14 @@
 
     // 6. Boundary: within ~30 m of a border between a yes-class and a no-class.
     if (answer !== 'check') {
-      var m = metersPerDeg(lat), other = null, myLand = la.answer;
+      var m = metersPerDeg(lat), other = null, myLand = landApplied && landApplied.rule ? landApplied.answer : la.away;
       for (var ring = 0; ring < 2 && !other; ring++) {
         var rad = ring === 0 ? BORDER_M : BORDER_M / 2;
         for (var k = 0; k < 8 && !other; k++) {
           var ang = (k + ring * 0.5) * Math.PI / 4;
           var sl = landAt(pack, lon + rad * Math.cos(ang) / m.x, lat + rad * Math.sin(ang) / m.y);
           if (sl.cls === land.cls && sl.name === land.name) continue;
-          var sa = landAnswer(all, sl).answer;
+          var sa = landAnswer(all, sl).away;
           if ((myLand === 'yes' && sa === 'no') || (myLand === 'no' && sa === 'yes') ||
               (myLand === 'yes' && (NEVER_YES[sl.cls] || sl.unknown))) other = sl;
         }
@@ -477,8 +555,10 @@
           var near = polysAt(pack.overlays, lon + BORDER_M * Math.cos(a2) / m.x, lat + BORDER_M * Math.sin(a2) / m.y);
           for (var n2 = 0; n2 < near.length && !nearNo; n2++) {
             if (here[near[n2].kind + '|' + near[n2].name]) continue;
+            if (near[n2].kind === 'DEVELOPED_REC') { if (near[n2].site === 'day_use') nearNo = near[n2]; continue; }
             var nr = ruleFor(all, 'kind', near[n2].kind, [near[n2].name, near[n2].unit], near[n2].rule).rule;
-            if (nr && nr.answer === 'no') nearNo = near[n2];
+            if (!nr && near[n2].cls) nr = ruleFor(all, 'cls', near[n2].cls, [near[n2].name]).rule;
+            if (nr && (nr.outside_listed_sites || nr.answer) === 'no') nearNo = near[n2];
           }
         }
         if (nearNo) {
@@ -520,6 +600,18 @@
       answer = 'check'; headline = 'Check first: designation data missing';
       res.reasons.unshift(note('overlays-missing', 'Wilderness, monument and closure layers are not in this data pack, so special restrictions cannot be ruled out.', built));
     }
+    // 9. Built-up area: a public parcel hemmed in by private and city land is not a plain yes.
+    if (answer === 'yes') {
+      var bu = builtUp(pack, lon, lat);
+      if (bu && typeof bu.threshold === 'number' && bu.share >= bu.threshold) {
+        var br = ruleById(all, 'nv-built-up') || ruleById(all, 'built-up');
+        var fact = 'About ' + Math.round(bu.share * 100) + '% of the land within ' + (bu.radius_m / 1000) + ' km of this point is private or city/county land.';
+        answer = 'check';
+        headline = (br && br.headline) || 'Check first: small public parcel inside a built-up area';
+        res.reasons.unshift(br ? reasonFrom(br, sourceDate(pack, bu.src), fact)
+          : note('built-up', fact + ' Small public parcel inside a built-up area: city and county camping bans usually apply. Check the local ordinance and with the managing office before you camp.', sourceDate(pack, bu.src)));
+      }
+    }
     if (answer === 'yes' && built) {
       var age = (now.getTime() - new Date(built + 'T00:00:00Z').getTime()) / 86400000;
       if (age > STALE_DAYS) {
@@ -543,7 +635,7 @@
       if (!fs.existsSync(p)) { if (required) throw new Error('pack file missing: ' + p); return null; }
       return JSON.parse(fs.readFileSync(p, 'utf8'));
     }
-    return { meta: read('meta.json', true), ownership: read('ownership.json', true), overlays: read('overlays.json', false), roads: read('roads.json', false) };
+    return { meta: read('meta.json', true), ownership: read('ownership.json', true), overlays: read('overlays.json', false), roads: read('roads.json', false), context: read('context.json', false) };
   }
 
   function loadRules(file) {
@@ -554,7 +646,7 @@
   }
 
   var api = { verdict: verdict, loadPack: loadPack, loadRules: loadRules, DEFAULT_RULES: DEFAULT_RULES,
-    _internals: { inRings: inRings, distToLineM: distToLineM, unitMatches: unitMatches, unitNames: unitNames, ruleFor: ruleFor, norm: norm, mergeRules: mergeRules, seasonOpen: seasonOpen } };
+    _internals: { inRings: inRings, distToLineM: distToLineM, unitMatches: unitMatches, unitNames: unitNames, ruleFor: ruleFor, norm: norm, mergeRules: mergeRules, seasonOpen: seasonOpen, builtUp: builtUp } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CampVerdict = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
