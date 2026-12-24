@@ -1,0 +1,21 @@
+# Build contract (v1, Nevada first)
+
+Goal: at a GPS point answer **yes**, **no** or **check** (check first), cite the rule, and work with no signal.
+A wrong yes is a ticket: when data is missing, old or in conflict, answer `check`. Never `yes` on private, tribal, military or closed land.
+
+## Pack (written by `pipeline/`, read by `engine/`), one folder per state: `data/packs/<st>/`
+- `meta.json`: `{state, bbox:[w,s,e,n], built:"YYYY-MM-DD", sources:[{id,name,url,date}], coverage:[rings]}`. A point outside `coverage` gets `check` ("no data here yet").
+- `ownership.json`: `{features:[{cls, name, src, bbox:[w,s,e,n], rings:[[[lon,lat],...],...]}]}`; `cls` one of
+  `BLM, USFS, NPS, FWS, DOD, BOR, DOE, STATE, STATE_PARK, STATE_WILDLIFE, TRIBAL, LOCAL, PRIVATE, OTHER_FED, WATER`. `src` is a source id from meta. Coordinates rounded to 5 decimals. Land in coverage with no feature is `PRIVATE/unknown` and must not be `yes`.
+- `overlays.json`: same shape, with `kind` instead of `cls`: `WILDERNESS, WSA, NCA, NM, NRA, ACEC, NP_UNIT, REFUGE, STATE_PARK, CLOSURE, NO_CAMP, DEVELOPED_REC, SPECIAL_RULE`, plus `unit` (managing unit name) and optional `rule` (id in rules file).
+- `roads.json` (USFS motor vehicle use map roads): `{features:[{name, id, dispersed, seasonal, bbox, line:[[lon,lat],...]}]}`; `dispersed` is the raw MVUM dispersed-camping value.
+
+## Rules (`rules/<st>.json`, written by the rules researcher)
+`{rules:[{id, applies:{cls|kind|unit}, answer:"yes"|"no"|"check", headline, text, cite, source_url, checked:"YYYY-MM-DD", stay:{days,window_days,move_miles}|null}]}`. Unit-specific rules beat class rules; `no` beats `check` beats `yes`.
+
+## Engine (`engine/verdict.js`, plain JS, no dependencies, runs in Node and the browser)
+`verdict(lat, lon, pack, rules, now) -> {answer, headline, land:{cls,name}, overlays:[{kind,name}], reasons:[{ruleId, text, cite, source_url, dataDate}], stay:{days,window_days,move_miles}|null, nearestRoad:{name,dispersed,meters}|null}`
+`loadPack(dir)` for Node. Tests in `engine/test/` run with `node --test`.
+
+## Held-back test
+A separate agent holds labelled real points outside this repo. Builders never read them and get only a score. Made-up coordinates are for finding bugs, never a score to reach.

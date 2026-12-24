@@ -1,0 +1,14 @@
+{
+  "score": null,
+  "coverage": "Nevada, first version",
+  "needs": [
+    "Join the Apple Developer Program ($99 a year), so the iPhone build can go to TestFlight.",
+    "Say yes to building the app with Xcode on your Mac.",
+    "Next time you are out in the camper, check three verdicts against the signs on the ground."
+  ],
+  "next": [
+    "Score the Nevada verdicts on hidden real points and fix every wrong yes.",
+    "Add the other 49 states, state by state, each scored before it ships.",
+    "Build the iPhone app around the same engine and data, fully offline."
+  ]
+}
