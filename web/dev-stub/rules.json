@@ -1,0 +1,264 @@
+{
+ "stub": true,
+ "rules": [
+  {
+   "id": "demo-blm",
+   "applies": {
+    "cls": "BLM"
+   },
+   "answer": "yes",
+   "headline": "Dispersed camping is generally allowed on this public land",
+   "text": "Demo rule, not real: camping outside developed sites is allowed for a limited stay.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   }
+  },
+  {
+   "id": "demo-usfs",
+   "applies": {
+    "cls": "USFS"
+   },
+   "answer": "yes",
+   "headline": "Dispersed camping is generally allowed in this national forest",
+   "text": "Demo rule, not real: camp along roads the motor vehicle use map shows as open to dispersed camping.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": 5
+   }
+  },
+  {
+   "id": "demo-nps",
+   "applies": {
+    "cls": "NPS"
+   },
+   "answer": "check",
+   "headline": "Park Service land: camping only where the park says",
+   "text": "Demo rule, not real: camping is limited to campgrounds and marked backcountry sites.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-fws",
+   "applies": {
+    "cls": "FWS"
+   },
+   "answer": "check",
+   "headline": "Wildlife refuge: ask the refuge first",
+   "text": "Demo rule, not real: each refuge sets its own camping rules.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-dod",
+   "applies": {
+    "cls": "DOD"
+   },
+   "answer": "no",
+   "headline": "Military land: no public camping",
+   "text": "Demo rule, not real: the public may not enter or camp.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-doe",
+   "applies": {
+    "cls": "DOE"
+   },
+   "answer": "no",
+   "headline": "Energy department land: no public camping",
+   "text": "Demo rule, not real: the public may not enter or camp.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-tribal",
+   "applies": {
+    "cls": "TRIBAL"
+   },
+   "answer": "no",
+   "headline": "Tribal land: no camping without the tribe's permit",
+   "text": "Demo rule, not real: a tribal permit is needed.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-private",
+   "applies": {
+    "cls": "PRIVATE"
+   },
+   "answer": "no",
+   "headline": "Private or unknown land: not without the owner's say-so",
+   "text": "Demo rule, not real: no public right to camp.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-local",
+   "applies": {
+    "cls": "LOCAL"
+   },
+   "answer": "no",
+   "headline": "City or county land: no camping",
+   "text": "Demo rule, not real: local codes ban overnight camping.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-state",
+   "applies": {
+    "cls": "STATE"
+   },
+   "answer": "check",
+   "headline": "State land: check with the state lands office",
+   "text": "Demo rule, not real: rules differ by parcel.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-state-park",
+   "applies": {
+    "cls": "STATE_PARK"
+   },
+   "answer": "check",
+   "headline": "State park: campgrounds only",
+   "text": "Demo rule, not real: camping is allowed only in the park campground.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-state-wildlife",
+   "applies": {
+    "cls": "STATE_WILDLIFE"
+   },
+   "answer": "check",
+   "headline": "Wildlife area: check posted rules",
+   "text": "Demo rule, not real: camping rules are posted for each area.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-bor",
+   "applies": {
+    "cls": "BOR"
+   },
+   "answer": "check",
+   "headline": "Reclamation land: check first",
+   "text": "Demo rule, not real: camping is allowed only where signed.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-other-fed",
+   "applies": {
+    "cls": "OTHER_FED"
+   },
+   "answer": "check",
+   "headline": "Federal land with no rule on file",
+   "text": "Demo rule, not real: no rule is on file.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-water",
+   "applies": {
+    "cls": "WATER"
+   },
+   "answer": "no",
+   "headline": "That is water",
+   "text": "Demo rule, not real: no camping on open water.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-redrock",
+   "applies": {
+    "unit": "Red Rock Canyon NCA"
+   },
+   "answer": "no",
+   "headline": "Inside a conservation area: camp only in the developed campground",
+   "text": "Demo rule, not real: dispersed camping is closed in the core area.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-nra",
+   "applies": {
+    "kind": "NRA"
+   },
+   "answer": "check",
+   "headline": "National recreation area: marked sites only",
+   "text": "Demo rule, not real: camp only where the recreation area marks it.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  },
+  {
+   "id": "demo-wilderness",
+   "applies": {
+    "kind": "WILDERNESS"
+   },
+   "answer": "check",
+   "headline": "Wilderness: on foot only, check local limits",
+   "text": "Demo rule, not real: no vehicles; group and site limits may apply.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   }
+  },
+  {
+   "id": "demo-closure",
+   "applies": {
+    "kind": "CLOSURE"
+   },
+   "answer": "no",
+   "headline": "Closed area",
+   "text": "Demo rule, not real: a closure order is in force.",
+   "cite": "Demo citation (made up)",
+   "source_url": "https://example.com/demo-rule",
+   "checked": "2026-12-24",
+   "stay": null
+  }
+ ]
+}

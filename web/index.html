@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Can I Camp Here</title>
+<meta name="claude:search" content="A map of Nevada where you drop a pin, or type coordinates, and get a yes, no or check-first answer on whether you can camp there. Each answer names the land and cites the rule behind it, with the stay limit. Also called a dispersed camping or boondocking checker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,800..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #E9ECEA;
+  --surface: #FFFFFF;
+  --ink: #14201B;
+  --muted: #56635C;
+  --yes: #12804A;
+  --no: #C2362B;
+  --check: #B26A00;
+  --line: #CCD4CF;
+  --on-verdict: #FFFFFF;
+  --sunk: #F3F5F4;
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter: 16px;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0E1512;
+    --surface: #16201B;
+    --ink: #E6EEE9;
+    --muted: #93A39A;
+    --yes: #3DDC84;
+    --no: #FF6B5E;
+    --check: #FFB547;
+    --line: #26342D;
+    --on-verdict: #0E1512;
+    --sunk: #111A16;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1512;
+  --surface: #16201B;
+  --ink: #E6EEE9;
+  --muted: #93A39A;
+  --yes: #3DDC84;
+  --no: #FF6B5E;
+  --check: #FFB547;
+  --line: #26342D;
+  --on-verdict: #0E1512;
+  --sunk: #111A16;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+  overflow-x: hidden;
+}
+.page { max-width: 1320px; margin: 0 auto; padding: 20px var(--gutter) 40px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 14px; }
+h1 { font: 900 30px/1.05 var(--font-display); font-stretch: 88%; letter-spacing: -0.01em; }
+.coverage { color: var(--muted); font-size: 15px; font-weight: 500; }
+.demo {
+  margin-bottom: 14px; padding: 10px 12px; border: 2px dashed var(--check); border-radius: var(--radius);
+  background: var(--surface); font-weight: 500; font-size: 15px;
+}
+.demo strong { color: var(--check); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 13px; margin-right: 6px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.col { display: contents; }
+.mapcol { order: 1; } .controls { order: 2; } .verdict { order: 3; } .legend { order: 4; }
+
+.mapwrap {
+  position: relative; height: 60vh; min-height: 320px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+}
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline-offset: -3px; }
+.zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button {
+  width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font: 500 24px/1 var(--font-mono); cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.zoom button.fit { font: 600 12px/1 var(--font-body); letter-spacing: 0.02em; }
+.zoom button:hover { border-color: var(--ink); }
+.chip {
+  position: absolute; top: 10px; left: 10px; max-width: calc(100% - 76px);
+  display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
+  text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); font-size: 14px; font-weight: 500;
+}
+.chip b {
+  font: 900 20px/1 var(--font-display); font-stretch: 85%; letter-spacing: 0.01em; padding: 7px 9px 6px; border-radius: 4px;
+  color: var(--on-verdict); background: var(--v, var(--check)); white-space: nowrap;
+}
+.chip span { text-decoration: underline; text-underline-offset: 3px; }
+.loading {
+  position: absolute; left: 10px; right: 10px; bottom: 44px; margin: 0 auto; width: fit-content; max-width: calc(100% - 20px);
+  padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  font: 500 14px/1.3 var(--font-mono); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.loading i { display: block; height: 4px; margin-top: 6px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.loading i u { display: block; height: 100%; width: 0; background: var(--ink); }
+.help { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+.legend h2, .panel h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.legend { padding: 4px 0 0; }
+.legend ul { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 14px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.35); flex: none; }
+:root[data-theme="dark"] .sw { border-color: rgba(255, 255, 255, 0.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw { border-color: rgba(255, 255, 255, 0.35); } }
+.sw.hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px); border: 1.5px dashed var(--ink); }
+.sw.hatch.closed { background: repeating-linear-gradient(135deg, var(--no) 0 2px, transparent 2px 5px); border: 1.5px solid var(--no); }
+.sw.road { height: 0; border: 0; border-top: 2px solid var(--ink); border-radius: 0; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.controls { padding: 14px; }
+.coords { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.field { flex: 1 1 120px; min-width: 0; }
+.field label { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.field input {
+  width: 100%; height: 46px; padding: 0 10px; border: 1.5px solid var(--muted); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font: 500 17px/1 var(--font-mono);
+}
+.field input:focus-visible { outline-offset: 0; border-color: var(--ink); }
+.btn {
+  min-height: 46px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: var(--radius);
+  background: var(--ink); color: var(--surface); font: 600 16px/1.2 var(--font-body); cursor: pointer;
+}
+.coords .btn { flex: 1 1 100%; }
+@media (min-width: 480px) { .coords .btn { flex: 0 0 auto; } }
+.btn.quiet { background: transparent; color: var(--ink); }
+.btn.small { min-height: 40px; padding: 0 12px; font-size: 15px; font-weight: 500; border-color: var(--line); }
+.btn.small:hover, .btn.quiet:hover { border-color: var(--ink); }
+.err { margin-top: 8px; color: var(--no); font-weight: 500; font-size: 15px; }
+.err:empty { display: none; }
+.examples { margin-top: 14px; }
+.examples p { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.examples div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.verdict { overflow: hidden; scroll-margin-top: 12px; }
+.verdict:focus-visible { outline-offset: -3px; }
+.v-band { padding: 18px 16px 16px; background: var(--v); color: var(--on-verdict); }
+.v-word { font: 900 clamp(64px, 19vw, 104px)/0.86 var(--font-display); font-stretch: 80%; letter-spacing: -0.01em; text-transform: uppercase; }
+.v-headline { margin-top: 12px; font: 600 19px/1.3 var(--font-body); max-width: 34em; }
+.v-yes { --v: var(--yes); } .v-no { --v: var(--no); } .v-check { --v: var(--check); }
+.v-empty { padding: 20px 16px; }
+.v-empty .v-word { color: var(--muted); font-size: clamp(40px, 11vw, 56px); line-height: 0.95; }
+.v-empty p { margin-top: 10px; color: var(--muted); }
+.v-body { padding: 4px 16px 16px; }
+.v-body > * { padding-top: 14px; }
+.v-body > * + * { margin-top: 14px; border-top: 1px solid var(--line); }
+.v-body h3 { font: 600 13px/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.notice { font-weight: 600; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }
+.facts dt { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.facts dd { font-weight: 500; overflow-wrap: anywhere; }
+.reasons li + li { margin-top: 12px; }
+.reasons p { max-width: 62ch; }
+.cite { margin-top: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.cite a { color: var(--ink); font-weight: 500; }
+.stayrule { font-weight: 600; font-size: 17px; }
+.clock { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.clock .day { font: 500 22px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.clock .bar { flex: 1 1 140px; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.clock .bar u { display: block; height: 100%; background: var(--yes); }
+.clock.over .bar u { background: var(--no); }
+.clock .when { flex-basis: 100%; color: var(--muted); font-size: 14px; }
+.clock.over .when { color: var(--no); font-weight: 600; }
+.datadate { color: var(--muted); font-size: 14px; }
+
+.below { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.panel { padding: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.stats div { min-width: 96px; }
+.stats b { display: block; font: 500 30px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.stats span { color: var(--muted); font-size: 14px; }
+.notyet { font-weight: 600; font-size: 18px; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 8px; max-width: 62ch; }
+.plain li { position: relative; padding-left: 16px; max-width: 62ch; }
+.plain li + li { margin-top: 8px; }
+.plain li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 2px; background: var(--muted); }
+.foot { margin-top: 24px; color: var(--muted); font-size: 15px; max-width: 70ch; }
+
+@media (min-width: 960px) {
+  .page { padding: 28px 32px 56px; }
+  h1 { font-size: 36px; }
+  .grid { grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .mapwrap { height: 70vh; min-height: 420px; }
+  .chip { display: none !important; }
+  .v-word { font-size: clamp(72px, 7.4vw, 112px); }
+  .below { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .zoom button { transition: border-color 0.12s, background-color 0.12s; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>Can I Camp Here</h1>
+    <p class="coverage" id="coverage">Nevada, first version</p>
+  </header>
+  <p class="demo" id="demo" hidden><strong>Demo data</strong><span id="demotext"></span></p>
+
+  <main class="grid">
+    <div class="col">
+      <section class="mapcol" aria-label="Map">
+        <div class="mapwrap" id="mapwrap">
+          <canvas id="map" tabindex="0" role="application" aria-describedby="maphelp"
+            aria-label="Map of Nevada coloured by who manages the land. Click or tap to drop a pin. Arrow keys pan, plus and minus zoom, Enter drops the pin at the centre."></canvas>
+          <a class="chip" id="chip" href="#verdict" hidden><b id="chipword"></b><span>See why</span></a>
+          <div class="zoom">
+            <button type="button" id="zin" aria-label="Zoom in">+</button>
+            <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="zfit" class="fit" aria-label="Show the whole state">All</button>
+          </div>
+          <div class="loading" id="loading" role="status"><span id="loadtext">Loading Nevada</span><i><u id="loadbar"></u></i></div>
+        </div>
+        <p class="help" id="maphelp">Tap the map to drop a pin. Drag to move it around, pinch or scroll to zoom. With a keyboard: arrow keys pan, + and - zoom, Enter drops the pin at the centre.</p>
+      </section>
+      <section class="legend" id="legend" aria-label="Map key">
+        <h2>Map key</h2>
+        <ul id="legendlist"><li>Loading</li></ul>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="controls card" aria-label="Coordinates and examples">
+        <form class="coords" id="coordform" novalidate>
+          <div class="field">
+            <label for="lat">Latitude</label>
+            <input id="lat" name="lat" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="38.15000" aria-describedby="coorderr">
+          </div>
+          <div class="field">
+            <label for="lon">Longitude</label>
+            <input id="lon" name="lon" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="-117.00000" aria-describedby="coorderr">
+          </div>
+          <button class="btn" type="submit" id="check">Check</button>
+        </form>
+        <p class="err" id="coorderr" role="alert"></p>
+        <div class="examples">
+          <p id="exlabel">Try a place</p>
+          <div id="examples" role="group" aria-labelledby="exlabel"></div>
+        </div>
+      </section>
+
+      <section class="verdict card" id="verdict" tabindex="-1" aria-live="polite" aria-label="Answer">
+        <div class="v-empty">
+          <div class="v-word">No pin yet</div>
+          <p>Tap the map, type coordinates or try a place. The answer shows here: yes, no or check first, with the rule behind it.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="below">
+    <section class="panel card" aria-labelledby="h-good">
+      <h2 id="h-good">How good is it</h2>
+      <div id="score"><p class="notyet">Not scored yet</p></div>
+    </section>
+    <section class="panel card" aria-labelledby="h-needs">
+      <h2 id="h-needs">What I need from you</h2>
+      <ul class="plain" id="needs"><li>Nothing listed yet.</li></ul>
+    </section>
+    <section class="panel card" aria-labelledby="h-next">
+      <h2 id="h-next">What is next</h2>
+      <ul class="plain" id="next"><li>Nothing listed yet.</li></ul>
+    </section>
+  </div>
+
+  <p class="foot">This is a guide from public records, not legal advice. Signs and rangers on the ground win.</p>
+</div>
+
+<script src="verdict.js" async></script>
+<script>
+(function () {
+'use strict';
+
+/* ---------- small helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+var STORE_KEY = 'can-i-camp-here:v1';
+function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* storage may be blocked */ } }
+var store = loadStore();
+var reduceMotion = false;
+try { reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+/* ---------- words ---------- */
+var CLS = {
+  BLM: 'BLM public land', USFS: 'National forest', NPS: 'National Park Service land', FWS: 'Fish and Wildlife Service land',
+  DOD: 'Military land', BOR: 'Bureau of Reclamation land', DOE: 'Department of Energy land', STATE: 'State land',
+  STATE_PARK: 'State park', STATE_WILDLIFE: 'State wildlife area', TRIBAL: 'Tribal land', LOCAL: 'City or county land',
+  PRIVATE: 'Private or unknown', OTHER_FED: 'Other federal land', WATER: 'Water'
+};
+var CLS_ORDER = ['BLM', 'USFS', 'NPS', 'FWS', 'BOR', 'OTHER_FED', 'DOD', 'DOE', 'STATE', 'STATE_PARK', 'STATE_WILDLIFE', 'TRIBAL', 'LOCAL', 'WATER', 'PRIVATE'];
+var KIND = {
+  WILDERNESS: 'Wilderness', WSA: 'Wilderness study area', NCA: 'National conservation area', NM: 'National monument',
+  NRA: 'National recreation area', ACEC: 'Area of critical environmental concern', NP_UNIT: 'National park unit',
+  REFUGE: 'Wildlife refuge', STATE_PARK: 'State park', CLOSURE: 'Closure', NO_CAMP: 'No-camping area',
+  DEVELOPED_REC: 'Developed recreation site', SPECIAL_RULE: 'Special rule area'
+};
+var CLOSED_KINDS = { CLOSURE: 1, NO_CAMP: 1 };
+var MAPCOL = {
+  light: {
+    BLM: '#EBD66B', USFS: '#8FCB7A', NPS: '#C4A3E0', FWS: '#6FCFC0', DOD: '#F0A29B', BOR: '#F2B877', DOE: '#E59AD0',
+    STATE: '#92B8EE', STATE_PARK: '#B9D65A', STATE_WILDLIFE: '#7FD6E8', TRIBAL: '#D2A47C', LOCAL: '#B9B4D6',
+    PRIVATE: '#F4F6F5', OTHER_FED: '#A9B8C9', WATER: '#4F9BE0', outside: '#C5CDC8', ink: '#14201B', halo: '#FFFFFF', closed: '#C2362B', road: '#3A2A1E'
+  },
+  dark: {
+    BLM: '#9A8224', USFS: '#3E7F3A', NPS: '#7550A0', FWS: '#1F8073', DOD: '#9C4038', BOR: '#A8641B', DOE: '#8E3F78',
+    STATE: '#3560A8', STATE_PARK: '#6E8A1E', STATE_WILDLIFE: '#1F7F96', TRIBAL: '#8A5A32', LOCAL: '#5B5680',
+    PRIVATE: '#27332D', OTHER_FED: '#4C5E73', WATER: '#1B4F8A', outside: '#080C0A', ink: '#E6EEE9', halo: '#0E1512', closed: '#FF6B5E', road: '#F1E3C8'
+  }
+};
+var TOWNS = [
+  ['Las Vegas', 36.1716, -115.1391], ['Reno', 39.5296, -119.8138], ['Elko', 40.8324, -115.7631], ['Tonopah', 38.0672, -117.2301],
+  ['Ely', 39.2533, -114.8742], ['Winnemucca', 40.9730, -117.7357], ['Carson City', 39.1638, -119.7674], ['Pahrump', 36.2083, -115.9839],
+  ['Mesquite', 36.8055, -114.0672], ['Fallon', 39.4735, -118.7774], ['Battle Mountain', 40.6421, -116.9343], ['Beatty', 36.9086, -116.7592],
+  ['Laughlin', 35.1678, -114.5730]
+];
+var EXAMPLES = [
+  ['Open desert near Tonopah', 38.15, -117.0],
+  ['Las Vegas Strip', 36.1147, -115.1728],
+  ['Red Rock Canyon', 36.146, -115.445],
+  ['Lovell Canyon', 36.09, -115.578],
+  ['Lake Mead', 36.04, -114.805]
+];
+
+/* ---------- projection (web mercator, relative to a Nevada origin so 32-bit floats stay exact to a few cm) ---------- */
+var D2R = Math.PI / 180, EARTH = 40075016.686;
+function mx(lon) { return (lon + 180) / 360; }
+function my(lat) { var s = Math.sin(lat * D2R); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); }
+function ilon(x) { return x * 360 - 180; }
+function ilat(y) { return (2 * Math.atan(Math.exp((0.5 - y) * 2 * Math.PI)) - Math.PI / 2) / D2R; }
+var OX = mx(-120.01), OY = my(42.01);
+function wx(lon) { return mx(lon) - OX; }
+function wy(lat) { return my(lat) - OY; }
+
+/* ---------- state ---------- */
+var S = {
+  bbox: [-120.01, 34.99, -114.03, 42.01], // replaced by meta.bbox
+  pack: null, rules: null, ready: false, failed: null,
+  layers: { coverage: null, own: [], ovl: [], roads: [] }, ver: 0,
+  pin: null, verdict: null, name: 'Nevada', manifest: null
+};
+var canvas = $('map'), wrap = $('mapwrap'), ctx = canvas.getContext('2d');
+var W = 0, H = 0, dpr = 1, bdpr = 1;
+var view = { cx: 0, cy: 0, k: 1 }, userMoved = false, kMin = 1, kMax = 1;
+var front = { canvas: document.createElement('canvas'), valid: false, cx: 0, cy: 0, k: 1, ver: -1 };
+var back = { canvas: document.createElement('canvas'), valid: false, cx: 0, cy: 0, k: 1, ver: -1 };
+var job = null, frameAsked = false, anim = null, keyFocus = false, pal = MAPCOL.light, bodyFont = 'sans-serif', hatches = {};
+
+function isDark() {
+  var t = document.documentElement.getAttribute('data-theme');
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+}
+function readTheme() {
+  pal = isDark() ? MAPCOL.dark : MAPCOL.light;
+  var cs = getComputedStyle(document.documentElement);
+  bodyFont = cs.getPropertyValue('--font-body').trim() || 'sans-serif';
+  pal.yes = cs.getPropertyValue('--yes').trim(); pal.no = cs.getPropertyValue('--no').trim(); pal.check = cs.getPropertyValue('--check').trim();
+  hatches = {};
+  front.valid = false; S.ver++;
+  buildLegend();
+  invalidate();
+}
+
+/* ---------- view ---------- */
+function fitView() {
+  var b = S.bbox, x0 = wx(b[0]), x1 = wx(b[2]), y0 = wy(b[3]), y1 = wy(b[1]);
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min(W / (x1 - x0), H / (y1 - y0)) * 0.94 };
+}
+function limits() {
+  kMin = fitView().k * 0.6;
+  kMax = EARTH * Math.cos(39 * D2R) / 1.2; // about 1.2 m per pixel
+}
+function constrain() {
+  view.k = clamp(view.k, kMin, kMax);
+  var b = S.bbox;
+  view.cx = clamp(view.cx, wx(b[0]), wx(b[2]));
+  view.cy = clamp(view.cy, wy(b[3]), wy(b[1]));
+}
+function toScreen(lon, lat) { return [(wx(lon) - view.cx) * view.k + W / 2, (wy(lat) - view.cy) * view.k + H / 2]; }
+function toLonLat(sx, sy) { return [ilon((sx - W / 2) / view.k + view.cx + OX), ilat((sy - H / 2) / view.k + view.cy + OY)]; }
+function zoomAt(factor, sx, sy) {
+  anim = null;
+  var k2 = clamp(view.k * factor, kMin, kMax);
+  var px = (sx - W / 2) / view.k + view.cx, py = (sy - H / 2) / view.k + view.cy;
+  view.k = k2;
+  view.cx = px - (sx - W / 2) / k2; view.cy = py - (sy - H / 2) / k2;
+  userMoved = true; constrain(); invalidate();
+}
+function panBy(dx, dy) { anim = null; view.cx -= dx / view.k; view.cy -= dy / view.k; userMoved = true; constrain(); invalidate(); }
+function goTo(target) {
+  userMoved = true;
+  target.k = clamp(target.k, kMin, kMax);
+  if (reduceMotion) { view.cx = target.cx; view.cy = target.cy; view.k = target.k; anim = null; constrain(); invalidate(); return; }
+  anim = { t0: performance.now(), dur: 420, from: { cx: view.cx, cy: view.cy, k: view.k }, to: target };
+  invalidate();
+}
+function localK() { return EARTH * Math.cos(38 * D2R) / (60000 / Math.min(W, 700)); } // about 60 km across the map
+function resize() {
+  var r = wrap.getBoundingClientRect();
+  var w = Math.max(50, Math.round(r.width)), h = Math.max(50, Math.round(r.height));
+  var d = window.devicePixelRatio || 1;
+  if (w === W && h === H && d === dpr && canvas.width) return;
+  var first = !canvas.width || !userMoved;
+  W = w; H = h; dpr = d; bdpr = Math.min(d, 2);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  [front, back].forEach(function (b) { b.canvas.width = Math.round(W * 1.5 * bdpr); b.canvas.height = Math.round(H * 1.5 * bdpr); b.valid = false; });
+  job = null; hatches = {};
+  limits();
+  if (first) { var f = fitView(); view.cx = f.cx; view.cy = f.cy; view.k = f.k; }
+  constrain(); invalidate();
+}
+
+/* ---------- painting the land into an off-screen buffer, a slice per frame ---------- */
+function trace(c, pts, ox, oy, k, close) {
+  var n = pts.length, x = (pts[0] - ox) * k, y = (pts[1] - oy) * k, lx = x, ly = y, dx, dy;
+  c.moveTo(x, y);
+  for (var j = 2; j < n; j += 2) {
+    x = (pts[j] - ox) * k; y = (pts[j + 1] - oy) * k; dx = x - lx; dy = y - ly;
+    if (dx * dx + dy * dy >= 0.5 || j >= n - 2) { c.lineTo(x, y); lx = x; ly = y; }
+  }
+  if (close) c.closePath();
+}
+function hatch(c, color, cross) {
+  var key = color + (cross ? 'x' : '');
+  if (hatches[key]) return hatches[key];
+  var s = Math.round(7 * bdpr), t = document.createElement('canvas');
+  t.width = s; t.height = s;
+  var g = t.getContext('2d');
+  g.strokeStyle = color; g.lineWidth = (cross ? 1.6 : 1.1) * bdpr; g.lineCap = 'square';
+  g.beginPath(); g.moveTo(-s, s); g.lineTo(s, -s); g.moveTo(0, s); g.lineTo(s, 0); g.moveTo(0, 2 * s); g.lineTo(2 * s, 0); g.stroke();
+  return (hatches[key] = c.createPattern(t, 'repeat'));
+}
+function* paint(buf, v) {
+  var c = buf.canvas.getContext('2d'), w = buf.canvas.width, h = buf.canvas.height, k = v.k * bdpr;
+  var ox = v.cx - (w / 2) / k, oy = v.cy - (h / 2) / k, ex = ox + w / k, ey = oy + h / k;
+  var L = S.layers, i, r, f, spent = 0, tiny = 0.4 / k;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1; c.setLineDash([]);
+  c.fillStyle = pal.outside; c.fillRect(0, 0, w, h);
+  if (L.coverage) {
+    c.beginPath();
+    for (r = 0; r < L.coverage.length; r++) trace(c, L.coverage[r], ox, oy, k, true);
+    c.fillStyle = pal.PRIVATE; c.fill('evenodd');
+  }
+  c.lineWidth = 1; c.lineJoin = 'round';
+  for (i = 0; i < L.own.length; i++) {
+    f = L.own[i];
+    if (f.x1 < ox || f.x0 > ex || f.y1 < oy || f.y0 > ey) continue;
+    if (f.x1 - f.x0 < tiny && f.y1 - f.y0 < tiny) continue;
+    c.beginPath();
+    for (r = 0; r < f.rings.length; r++) trace(c, f.rings[r], ox, oy, k, true);
+    c.fillStyle = c.strokeStyle = pal[f.key] || pal.OTHER_FED;
+    c.fill('evenodd'); c.stroke();
+    spent += f.n;
+    if (spent > 6000) { spent = 0; yield; }
+  }
+  var far = EARTH * Math.cos(ilat(v.cy + OY) * D2R) / v.k > 400; // whole-state views: keep the hatching quiet
+  for (i = 0; i < L.ovl.length; i++) {
+    f = L.ovl[i];
+    if (f.x1 < ox || f.x0 > ex || f.y1 < oy || f.y0 > ey) continue;
+    if (f.x1 - f.x0 < tiny * 4 && f.y1 - f.y0 < tiny * 4) continue;
+    var closed = CLOSED_KINDS[f.key];
+    c.beginPath();
+    for (r = 0; r < f.rings.length; r++) trace(c, f.rings[r], ox, oy, k, true);
+    c.globalAlpha = closed ? 0.85 : (far ? 0.22 : 0.38);
+    c.fillStyle = hatch(c, closed ? pal.closed : pal.ink, closed); c.fill('evenodd');
+    c.globalAlpha = closed ? 1 : (far ? 0.45 : 0.85);
+    c.strokeStyle = closed ? pal.closed : pal.ink; c.lineWidth = (closed ? 2 : (far ? 0.8 : 1.4)) * bdpr;
+    c.setLineDash(closed || far ? [] : [5 * bdpr, 4 * bdpr]); c.stroke();
+    c.setLineDash([]); c.globalAlpha = 1;
+    spent += f.n;
+    if (spent > 6000) { spent = 0; yield; }
+  }
+  var mpp = EARTH * Math.cos(ilat(v.cy + OY) * D2R) / v.k;
+  if (mpp < 400 && L.roads.length) {
+    c.strokeStyle = pal.road; c.lineWidth = (mpp < 60 ? 1.6 : 1) * bdpr; c.globalAlpha = mpp < 60 ? 0.95 : 0.7;
+    c.beginPath();
+    var batch = 0;
+    for (i = 0; i < L.roads.length; i++) {
+      f = L.roads[i];
+      if (f.x1 < ox || f.x0 > ex || f.y1 < oy || f.y0 > ey) continue;
+      trace(c, f.rings[0], ox, oy, k, false);
+      spent += f.n; batch += f.n;
+      if (batch > 20000) { c.stroke(); c.beginPath(); batch = 0; }
+      if (spent > 6000) { spent = 0; yield; }
+    }
+    c.stroke(); c.globalAlpha = 1;
+  }
+  if (L.coverage) {
+    c.beginPath();
+    for (r = 0; r < L.coverage.length; r++) trace(c, L.coverage[r], ox, oy, k, true);
+    c.strokeStyle = pal.ink; c.lineWidth = 1.5 * bdpr; c.globalAlpha = 0.8; c.stroke(); c.globalAlpha = 1;
+  }
+}
+
+/* ---------- the visible frame: buffer, then labels, pin and scale bar ---------- */
+function invalidate() { if (!frameAsked) { frameAsked = true; requestAnimationFrame(frame); } }
+function stale() {
+  if (!front.valid || front.ver !== S.ver) return true;
+  if (Math.abs(front.k / view.k - 1) > 0.002) return true;
+  return Math.abs(front.cx - view.cx) * view.k > 1 || Math.abs(front.cy - view.cy) * view.k > 1;
+}
+function frame(now) {
+  frameAsked = false;
+  var again = false;
+  if (anim) {
+    var t = clamp((now - anim.t0) / anim.dur, 0, 1), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    view.cx = anim.from.cx + (anim.to.cx - anim.from.cx) * e;
+    view.cy = anim.from.cy + (anim.to.cy - anim.from.cy) * e;
+    view.k = Math.exp(Math.log(anim.from.k) + (Math.log(anim.to.k) - Math.log(anim.from.k)) * e);
+    if (t >= 1) anim = null; else again = true;
+    constrain();
+  }
+  if (!job && stale()) {
+    back.cx = view.cx; back.cy = view.cy; back.k = view.k; back.ver = S.ver;
+    job = paint(back, { cx: view.cx, cy: view.cy, k: view.k });
+  }
+  if (job) {
+    var t0 = performance.now(), done = false;
+    do { done = job.next().done; } while (!done && performance.now() - t0 < 9);
+    if (done) {
+      job = null; back.valid = true;
+      var sw = front; front = back; back = sw;
+      if (stale()) again = true;
+    } else again = true;
+  }
+  compose();
+  if (again) invalidate();
+}
+function compose() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = pal.outside; ctx.fillRect(0, 0, W, H);
+  if (front.valid) {
+    var s = view.k / front.k, bw = front.canvas.width / bdpr, bh = front.canvas.height / bdpr;
+    var x = (front.cx - view.cx) * view.k + W / 2 - bw * s / 2, y = (front.cy - view.cy) * view.k + H / 2 - bh * s / 2;
+    ctx.drawImage(front.canvas, x, y, bw * s, bh * s);
+  }
+  drawTowns();
+  if (keyFocus) drawCross();
+  if (S.pin) { var p = toScreen(S.pin.lon, S.pin.lat); drawPin(p[0], p[1]); }
+  drawScale();
+}
+function drawTowns() {
+  var placed = [], i, t, p, tw, box, j, ok;
+  ctx.font = '600 13px ' + bodyFont; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  for (i = 0; i < TOWNS.length; i++) {
+    t = TOWNS[i]; p = toScreen(t[2], t[1]);
+    if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue;
+    tw = ctx.measureText(t[0]).width;
+    var left = p[0] + 8 + tw > W - 4; // flip to the left of the dot near the right edge
+    box = left ? [p[0] - 8 - tw, p[1] - 9, p[0] + 5, p[1] + 9] : [p[0] - 5, p[1] - 9, p[0] + 8 + tw, p[1] + 9];
+    ok = true;
+    for (j = 0; j < placed.length; j++) {
+      if (box[0] < placed[j][2] + 4 && box[2] > placed[j][0] - 4 && box[1] < placed[j][3] + 2 && box[3] > placed[j][1] - 2) { ok = false; break; }
+    }
+    if (!ok) continue;
+    placed.push(box);
+    ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, 6.2832);
+    ctx.fillStyle = pal.ink; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.halo; ctx.stroke();
+    ctx.textAlign = left ? 'right' : 'left';
+    var tx = left ? p[0] - 8 : p[0] + 8;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = pal.halo; ctx.strokeText(t[0], tx, p[1] + 0.5);
+    ctx.fillStyle = pal.ink; ctx.fillText(t[0], tx, p[1] + 0.5);
+  }
+  ctx.textAlign = 'left';
+}
+function drawPin(x, y) {
+  var a = S.verdict && S.verdict.answer, col = a === 'yes' ? pal.yes : a === 'no' ? pal.no : a ? pal.check : pal.ink;
+  ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.ellipse(0, 0, 5, 2, 0, 0, 6.2832); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-3, -9, -12, -14, -12, -25);
+  ctx.arc(0, -25, 12, Math.PI, 0, false);
+  ctx.bezierCurveTo(12, -14, 3, -9, 0, 0); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = pal.ink; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -25, 4.5, 0, 6.2832); ctx.fillStyle = pal.halo; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+}
+function drawCross() {
+  var x = Math.round(W / 2) + 0.5, y = Math.round(H / 2) + 0.5;
+  ctx.lineCap = 'butt';
+  [[pal.halo, 4], [pal.ink, 1.5]].forEach(function (s) {
+    ctx.strokeStyle = s[0]; ctx.lineWidth = s[1];
+    ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x - 4, y); ctx.moveTo(x + 4, y); ctx.lineTo(x + 14, y);
+    ctx.moveTo(x, y - 14); ctx.lineTo(x, y - 4); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 14); ctx.stroke();
+  });
+}
+function nice(v) { var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), m = v / p; return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p; }
+function drawScale() {
+  var mpp = EARTH * Math.cos(ilat(view.cy + OY) * D2R) / view.k, maxPx = Math.min(120, W * 0.4);
+  var miles = mpp * maxPx / 1609.344, len, label;
+  if (miles >= 0.2) { var n = nice(miles); len = n * 1609.344 / mpp; label = n + ' mi'; }
+  else { var ft = nice(mpp * maxPx / 0.3048); len = ft * 0.3048 / mpp; label = ft + ' ft'; }
+  var km = len * mpp / 1000;
+  label += '  /  ' + (km >= 1 ? (km >= 10 ? Math.round(km) : km.toFixed(1)) + ' km' : Math.round(km * 1000) + ' m');
+  var x = 12, y = H - 14;
+  ctx.font = '500 12px ' + bodyFont; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  var tw = ctx.measureText(label).width;
+  ctx.fillStyle = pal.halo; ctx.globalAlpha = 0.82;
+  ctx.fillRect(x - 6, y - 22, Math.max(len, tw) + 12, 30); ctx.globalAlpha = 1;
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + len, y); ctx.lineTo(x + len, y - 5); ctx.stroke();
+  ctx.fillStyle = pal.ink; ctx.fillText(label, x, y - 8);
+}
+
+/* ---------- pointer, wheel and keyboard ---------- */
+var ptrs = new Map(), drag = null, pinch = null;
+function pos(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+canvas.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  var p = pos(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 1) drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false };
+  else if (ptrs.size === 2) { if (drag) drag.moved = true; pinch = pinchState(); }
+});
+function pinchState() {
+  var a = Array.from(ptrs.values());
+  return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2 };
+}
+canvas.addEventListener('pointermove', function (e) {
+  if (!ptrs.has(e.pointerId)) return;
+  var p = pos(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 1 && drag) {
+    if (!drag.moved && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 6) drag.moved = true;
+    if (drag.moved) panBy(p.x - drag.lx, p.y - drag.ly);
+    drag.lx = p.x; drag.ly = p.y;
+  } else if (ptrs.size === 2 && pinch) {
+    var n = pinchState();
+    panBy(n.mx - pinch.mx, n.my - pinch.my);
+    zoomAt(n.d / pinch.d, n.mx, n.my);
+    pinch = n;
+  }
+});
+function pointerEnd(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  var p = pos(e), wasTap = ptrs.size === 1 && drag && !drag.moved && e.type === 'pointerup';
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 1) { var r = Array.from(ptrs.values())[0]; if (drag) { drag.lx = r.x; drag.ly = r.y; } }
+  if (ptrs.size === 0) drag = null;
+  if (wasTap) { var ll = toLonLat(p.x, p.y); setPin(ll[1], ll[0], 'map'); }
+}
+canvas.addEventListener('pointerup', pointerEnd);
+canvas.addEventListener('pointercancel', pointerEnd);
+canvas.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var p = pos(e), d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+  zoomAt(Math.exp(-clamp(d, -300, 300) * (e.ctrlKey ? 0.012 : 0.0022)), p.x, p.y);
+}, { passive: false });
+canvas.addEventListener('keydown', function (e) {
+  var step = e.shiftKey ? 200 : 70, used = true;
+  switch (e.key) {
+    case 'ArrowLeft': panBy(step, 0); break;
+    case 'ArrowRight': panBy(-step, 0); break;
+    case 'ArrowUp': panBy(0, step); break;
+    case 'ArrowDown': panBy(0, -step); break;
+    case '+': case '=': zoomAt(1.5, W / 2, H / 2); break;
+    case '-': case '_': zoomAt(1 / 1.5, W / 2, H / 2); break;
+    case '0': userMoved = false; goTo(fitView()); userMoved = false; break;
+    case 'Enter': case ' ': var ll = toLonLat(W / 2, H / 2); setPin(ll[1], ll[0], 'map'); break;
+    default: used = false;
+  }
+  if (used) { keyFocus = true; e.preventDefault(); invalidate(); }
+});
+canvas.addEventListener('focus', function () { try { keyFocus = canvas.matches(':focus-visible'); } catch (e) { keyFocus = false; } invalidate(); });
+canvas.addEventListener('blur', function () { keyFocus = false; invalidate(); });
+$('zin').addEventListener('click', function () { zoomAt(1.6, W / 2, H / 2); });
+$('zout').addEventListener('click', function () { zoomAt(1 / 1.6, W / 2, H / 2); });
+$('zfit').addEventListener('click', function () { goTo(fitView()); userMoved = false; });
+
+/* ---------- pin and coordinates ---------- */
+function fmt(n) { return Number(n).toFixed(5); }
+function setPin(lat, lon, from) {
+  S.pin = { lat: +fmt(lat), lon: +fmt(lon) };
+  $('lat').value = fmt(lat); $('lon').value = fmt(lon); $('coorderr').textContent = '';
+  store.lat = S.pin.lat; store.lon = S.pin.lon; saveStore();
+  if (from === 'form' || from === 'example') {
+    var k = from === 'example' ? localK() : Math.max(view.k, localK());
+    goTo({ cx: wx(lon), cy: wy(lat), k: k });
+  }
+  compute();
+  invalidate();
+}
+function parseCoords() {
+  var a = $('lat').value.trim(), b = $('lon').value.trim(), m;
+  if ((m = a.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/)) && (!b || b === m[2])) { a = m[1]; b = m[2]; }
+  var lat = Number(a.replace(/°|[nN]$/g, '')), lon = Number(b.replace(/°/g, ''));
+  if (/[wW]\s*$/.test(b)) lon = -Math.abs(Number(b.replace(/[°wW\s]/g, '')));
+  if (!a || !b || !isFinite(lat) || !isFinite(lon)) return { err: 'Type a latitude and a longitude as decimal degrees, like 38.15 and -117.00.' };
+  if (lat < -90 || lat > 90) return { err: 'Latitude has to be between -90 and 90. Nevada is about 35 to 42.' };
+  if (lon < -180 || lon > 180) return { err: 'Longitude has to be between -180 and 180. Nevada is about -120 to -114.' };
+  var note = '';
+  if (lon > 0 && lon >= 114 && lon <= 120.1 && lat > 34 && lat < 43) { lon = -lon; note = 'Longitude read as west (' + fmt(lon) + ').'; }
+  return { lat: lat, lon: lon, note: note };
+}
+$('coordform').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var c = parseCoords();
+  if (c.err) { $('coorderr').textContent = c.err; return; }
+  setPin(c.lat, c.lon, 'form');
+  $('coorderr').textContent = c.note || '';
+});
+EXAMPLES.forEach(function (x) {
+  var b = el('button', 'btn quiet small', x[0]);
+  b.type = 'button';
+  b.addEventListener('click', function () { setPin(x[1], x[2], 'example'); });
+  $('examples').appendChild(b);
+});
+
+/* ---------- the answer ---------- */
+function engine() {
+  var w = window, e = w.CampEngine || w.CampVerdict || w.Verdict || w.verdictEngine;
+  if (e && typeof e.verdict === 'function') return e;
+  if (typeof e === 'function') return { verdict: e };
+  if (typeof w.verdict === 'function') return { verdict: w.verdict };
+  return null;
+}
+function inRing(lon, lat, ring) {
+  var inside = false;
+  for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function inCoverage(lat, lon) {
+  var cov = S.pack && S.pack.meta && S.pack.meta.coverage, inside = false;
+  if (!cov || !cov.length) return true;
+  if (typeof cov[0][0] === 'number') cov = [cov];
+  for (var i = 0; i < cov.length; i++) if (inRing(lon, lat, cov[i])) inside = !inside;
+  return inside;
+}
+function compute() {
+  if (!S.pin) return;
+  var box = $('verdict');
+  if (S.failed) { showProblem('The map data did not load', S.failed + ' Treat every spot as check first until this page loads fully.'); return; }
+  if (!S.ready) { showWaiting(); return; }
+  var eng = engine(), v;
+  if (!eng) { showProblem('The answer engine did not load', 'Reload the page. Until then treat this spot as check first.'); return; }
+  try { v = eng.verdict(S.pin.lat, S.pin.lon, S.pack, S.rules, new Date()); }
+  catch (err) { showProblem('Could not work out an answer here', 'The engine hit an error (' + (err && err.message ? err.message : 'unknown') + '). Treat this spot as check first.'); return; }
+  if (!v || typeof v !== 'object') { showProblem('Could not work out an answer here', 'Treat this spot as check first.'); return; }
+  S.verdict = v;
+  showVerdict(v);
+  void box;
+}
+function setChip(word, cls) {
+  var chip = $('chip');
+  if (!word) { chip.hidden = true; return; }
+  chip.hidden = false; $('chipword').textContent = word;
+  chip.className = 'chip ' + cls;
+}
+function showWaiting() {
+  var box = $('verdict'); clear(box); S.verdict = null; setChip(null);
+  var d = el('div', 'v-empty');
+  d.appendChild(el('div', 'v-word', 'Loading'));
+  d.appendChild(el('p', null, 'Pin set at ' + fmt(S.pin.lat) + ', ' + fmt(S.pin.lon) + '. The answer shows as soon as the ' + S.name + ' data has loaded.'));
+  box.appendChild(d);
+}
+function showProblem(head, text) {
+  var box = $('verdict'); clear(box); S.verdict = { answer: 'check' }; setChip('CHECK FIRST', 'v-check');
+  var band = el('div', 'v-band v-check');
+  band.appendChild(el('div', 'v-word', 'Check first'));
+  band.appendChild(el('p', 'v-headline', head));
+  box.appendChild(band);
+  var body = el('div', 'v-body'); body.appendChild(el('p', 'notice', text)); box.appendChild(body);
+  invalidate();
+}
+function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
+function clsName(c) { return CLS[c] || (c ? String(c).replace(/_/g, ' ').toLowerCase() : 'Unknown'); }
+function kindName(k) { return KIND[k] || (k ? String(k).replace(/_/g, ' ').toLowerCase() : 'Special area'); }
+function plural(n, w) { return n + ' ' + w + (Number(n) === 1 ? '' : 's'); }
+function stayText(s) {
+  var t = plural(s.days, 'day');
+  if (s.window_days) t += ' in any ' + s.window_days;
+  if (s.move_miles) t += ', then move ' + plural(s.move_miles, 'mile');
+  return t;
+}
+function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 101).slice(1) + '-' + String(d.getDate() + 100).slice(1); }
+function fromYmd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function longDate(d) { try { return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return ymd(d); } }
+
+function stayBlock(rule) {
+  var st = store.stay && fromYmd(store.stay.start) ? store.stay : null;
+  if (!rule && !st) return null;
+  var sec = el('section', 'stay');
+  sec.appendChild(el('h3', null, 'How long'));
+  var s = rule || st;
+  if (rule) sec.appendChild(el('p', 'stayrule', stayText(rule)));
+  var row = el('div', 'clock');
+  if (st) {
+    var limit = Number(st.days || (rule && rule.days)) || 14;
+    var start = fromYmd(st.start), day = Math.round((today() - start) / 86400000) + 1;
+    var last = new Date(start.getFullYear(), start.getMonth(), start.getDate() + limit - 1);
+    if (day > limit) row.className = 'clock over';
+    row.appendChild(el('span', 'day', 'Day ' + day + ' of ' + limit));
+    var bar = el('span', 'bar'), fill = el('u'); fill.style.width = clamp(day / limit * 100, 0, 100) + '%'; bar.appendChild(fill);
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Day ' + day + ' of ' + limit);
+    row.appendChild(bar);
+    var stop = el('button', 'btn quiet small', 'Clear stay'); stop.type = 'button'; stop.id = 'stayclear';
+    stop.addEventListener('click', function () { delete store.stay; saveStore(); if (S.verdict && S.pin) compute(); });
+    row.appendChild(stop);
+    var move = (s = st.days ? st : s).move_miles ? ' Then move at least ' + plural(s.move_miles, 'mile') + '.' : '';
+    var where = st.lat != null ? ' Started ' + longDate(start) + ' at ' + fmt(st.lat) + ', ' + fmt(st.lon) + '.' : ' Started ' + longDate(start) + '.';
+    row.appendChild(el('span', 'when', day > limit ? 'Over the ' + limit + '-day limit since ' + longDate(last) + '.' + move + where : 'Last day here: ' + longDate(last) + '.' + move + where));
+  } else {
+    var go = el('button', 'btn', 'Start my stay today'); go.type = 'button'; go.id = 'staystart';
+    go.addEventListener('click', function () {
+      store.stay = { start: ymd(today()), days: rule.days, window_days: rule.window_days, move_miles: rule.move_miles, lat: S.pin.lat, lon: S.pin.lon };
+      saveStore(); compute();
+    });
+    row.appendChild(go);
+  }
+  sec.appendChild(row);
+  return sec;
+}
+function showVerdict(v) {
+  var box = $('verdict'); clear(box);
+  var a = v.answer === 'yes' ? 'yes' : v.answer === 'no' ? 'no' : 'check';
+  var word = a === 'yes' ? 'Yes' : a === 'no' ? 'No' : 'Check first';
+  var covered = inCoverage(S.pin.lat, S.pin.lon);
+  setChip(word.toUpperCase(), 'v-' + a);
+  var band = el('div', 'v-band v-' + a);
+  band.appendChild(el('div', 'v-word', word));
+  var head = String(v.headline || '').replace(/^\s*(yes|no|check first|check)\s*[:.,;\u2013\u2014-]\s+/i, '');
+  if (head) head = head.charAt(0).toUpperCase() + head.slice(1);
+  band.appendChild(el('p', 'v-headline', head || (covered ? (a === 'check' ? 'Check with the land manager before you camp here' : '') : 'No data here yet')));
+  box.appendChild(band);
+  var body = el('div', 'v-body');
+  if (!covered) body.appendChild(el('p', 'notice', 'This pin is outside the area this version covers (' + S.name + '). There is no data for this spot yet, so the answer is check first: ask the land manager.'));
+
+  var facts = el('dl', 'facts');
+  function fact(k, val, mono) { facts.appendChild(el('dt', null, k)); facts.appendChild(el('dd', mono ? 'mono' : null, val)); }
+  if (covered && v.land) {
+    var nm = v.land.name && String(v.land.name).toLowerCase() !== 'unknown' ? ': ' + v.land.name : '';
+    fact('Land', clsName(v.land.cls) + nm);
+  }
+  if (v.overlays && v.overlays.length) fact('Also inside', v.overlays.map(function (o) { return (o.name || 'unnamed') + ' (' + kindName(o.kind).toLowerCase() + ')'; }).join('; '));
+  fact('Pin', fmt(S.pin.lat) + ', ' + fmt(S.pin.lon), true);
+  body.appendChild(facts);
+
+  if (v.reasons && v.reasons.length) {
+    var why = el('section'); why.appendChild(el('h3', null, v.reasons.length > 1 ? 'Why: ' + v.reasons.length + ' rules apply' : 'Why'));
+    var ol = el('ol', 'reasons');
+    v.reasons.forEach(function (r) {
+      var li = el('li'); li.appendChild(el('p', null, r.text || 'No rule text on file.'));
+      var c = el('p', 'cite'), bits = false, u = safeUrl(r.source_url);
+      if (r.cite) { c.appendChild(document.createTextNode(r.cite)); bits = true; }
+      if (u) {
+        if (bits) c.appendChild(document.createTextNode('. '));
+        var link = el('a', null, 'Read the source'); link.href = u; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        c.appendChild(link); bits = true;
+      }
+      if (r.dataDate) { c.appendChild(document.createTextNode((bits ? '. ' : '') + 'Checked ' + r.dataDate)); bits = true; }
+      if (bits) li.appendChild(c);
+      ol.appendChild(li);
+    });
+    why.appendChild(ol); body.appendChild(why);
+  }
+  var stay = stayBlock(v.stay && v.stay.days ? v.stay : null);
+  if (stay) body.appendChild(stay);
+  var road = v.nearestRoad;
+  if (road && isFinite(road.meters) && road.meters <= 300) {
+    var rs = el('section'); rs.appendChild(el('h3', null, 'Nearest forest road'));
+    var m = Math.round(road.meters);
+    rs.appendChild(el('p', null, (road.name || 'Unnamed road') + ', ' + m + ' m (' + Math.round(m * 3.28084 / 10) * 10 + ' ft) from the pin.'));
+    rs.appendChild(el('p', 'cite', road.dispersed ? 'Camping designation on the motor vehicle use map: ' + road.dispersed : 'No dispersed-camping designation is recorded for this road on the motor vehicle use map.'));
+    body.appendChild(rs);
+  }
+  var built = S.pack && S.pack.meta && S.pack.meta.built;
+  body.appendChild(el('p', 'datadate', built ? 'Map data built ' + built + '. Rules and closures change: if a sign or a ranger says otherwise, they are right.' : 'The data pack carries no build date, so treat this answer with extra care.'));
+  box.appendChild(body);
+  invalidate();
+}
+
+/* ---------- legend ---------- */
+function buildLegend() {
+  var list = $('legendlist'); if (!list) return;
+  var L = S.layers, seen = {}, i;
+  for (i = 0; i < L.own.length; i++) seen[L.own[i].key] = 1;
+  if (!S.ready && !L.own.length) return;
+  clear(list);
+  function item(cls, color, text) { var li = el('li'), s = el('span', cls); if (color) s.style.background = color; li.appendChild(s); li.appendChild(document.createTextNode(text)); list.appendChild(li); }
+  CLS_ORDER.forEach(function (c) { if (seen[c] || c === 'PRIVATE') item('sw', pal[c], CLS[c]); });
+  var special = false, closed = false;
+  for (i = 0; i < L.ovl.length; i++) { if (CLOSED_KINDS[L.ovl[i].key]) closed = true; else special = true; }
+  if (special) item('sw hatch', null, 'Special area (wilderness, monument and the like)');
+  if (closed) item('sw hatch closed', null, 'Closure or no-camping area');
+  if (L.roads.length) item('sw road', null, 'Forest road (zoom in)');
+  item('sw', pal.outside, 'No data yet');
+}
+
+/* ---------- loading the pack without blocking the page ---------- */
+function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+var loaded = 0, total = 0;
+function progress(text) {
+  var pct = total ? clamp(Math.round(loaded / total * 100), 0, 100) : 0;
+  $('loadtext').textContent = text || ('Loading ' + S.name + (total ? ' (' + (total / 1e6).toFixed(total < 1e6 ? 2 : 1) + ' MB) ' + pct + '%' : ''));
+  $('loadbar').style.width = pct + '%';
+}
+function getJson(url, counted) {
+  return fetch(url).then(function (res) {
+    if (!res.ok) throw new Error(url + ' answered ' + res.status);
+    if (!counted || !res.body || !res.body.getReader || typeof TextDecoder === 'undefined') return res.json();
+    var reader = res.body.getReader(), dec = new TextDecoder(), parts = [], lastShown = 0;
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { parts.push(dec.decode()); return tick().then(function () { return JSON.parse(parts.join('')); }); }
+        parts.push(dec.decode(r.value, { stream: true }));
+        loaded += r.value.length;
+        if (loaded - lastShown > total / 50) { lastShown = loaded; progress(); }
+        return pump();
+      });
+    }
+    return pump();
+  });
+}
+async function project(features, keyName, lineName) {
+  var out = [], spent = 0;
+  for (var i = 0; i < features.length; i++) {
+    var f = features[i], src = lineName ? [f[lineName]] : f.rings, rings = [], n = 0;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    if (!src) continue;
+    for (var r = 0; r < src.length; r++) {
+      var ring = src[r]; if (!ring || ring.length < 2) continue;
+      var a = new Float32Array(ring.length * 2);
+      for (var j = 0; j < ring.length; j++) {
+        var x = wx(ring[j][0]), y = wy(ring[j][1]);
+        a[2 * j] = x; a[2 * j + 1] = y;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      rings.push(a); n += ring.length;
+    }
+    if (!rings.length) continue;
+    out.push({ key: f[keyName], rings: rings, n: n, x0: x0, y0: y0, x1: x1, y1: y1 });
+    spent += n;
+    if (spent > 60000) { spent = 0; await tick(); }
+  }
+  return out;
+}
+function bySize(a, b) { return (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0); }
+async function loadFeatures(entry, fallback) {
+  var parts = (entry && entry.parts) || [fallback], all = null;
+  for (var i = 0; i < parts.length; i++) {
+    var d = await getJson('pack/' + parts[i], true);
+    var feats = (d && d.features) || [];
+    if (!all) all = d && d.features ? d : { features: feats };
+    else for (var j = 0; j < feats.length; j++) all.features.push(feats[j]);
+    await tick();
+  }
+  return all || { features: [] };
+}
+async function loadAll() {
+  var man = null;
+  try { man = await getJson('pack/manifest.json'); } catch (e) { man = null; }
+  S.manifest = man;
+  var files = (man && man.files) || {};
+  total = (man && man.totalBytes) || 0;
+  progress();
+  if (man && man.stub && (man.stub.pack || man.stub.engine || man.stub.rules)) {
+    var what = [];
+    if (man.stub.pack) what.push('map shapes');
+    if (man.stub.rules) what.push('rules');
+    if (man.stub.engine) what.push('answer engine');
+    $('demotext').textContent = 'The ' + what.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' on this page ' + (what.length > 1 || !man.stub.engine ? 'are' : 'is') + ' made up to test the layout. Do not rely on these answers.';
+    $('demo').hidden = false;
+  }
+  var meta = await getJson('pack/' + ((files.meta && files.meta.parts[0]) || 'meta.json'), true);
+  var pack = { meta: meta, ownership: null, overlays: null, roads: null };
+  if (meta && meta.bbox && meta.bbox.length === 4) { S.bbox = meta.bbox; limits(); if (!userMoved) { var f = fitView(); view.cx = f.cx; view.cy = f.cy; view.k = f.k; } constrain(); }
+  var cov = meta && meta.coverage;
+  if (cov && cov.length) {
+    if (typeof cov[0][0] === 'number') cov = [cov];
+    S.layers.coverage = (await project([{ rings: cov }], 'cls'))[0].rings;
+    S.ver++; invalidate();
+  }
+  pack.ownership = await loadFeatures(files.ownership, 'ownership.json');
+  progress('Drawing ' + S.name);
+  S.layers.own = (await project(pack.ownership.features, 'cls')).sort(bySize);
+  S.ver++; buildLegend(); invalidate();
+  progress();
+  pack.overlays = await loadFeatures(files.overlays, 'overlays.json');
+  S.layers.ovl = (await project(pack.overlays.features, 'kind')).sort(bySize);
+  S.ver++; invalidate();
+  pack.roads = await loadFeatures(files.roads, 'roads.json');
+  S.layers.roads = await project(pack.roads.features, 'id', 'line');
+  S.ver++; invalidate();
+  try { S.rules = await getJson('rules.json'); } catch (e) { S.rules = { rules: [] }; }
+  for (var i = 0; i < 40 && !engine(); i++) await new Promise(function (r) { setTimeout(r, 100); });
+  S.pack = pack; S.ready = true;
+  buildLegend();
+  $('loading').hidden = true;
+  compute();
+}
+function loadStatus() {
+  getJson('status.json').then(function (st) {
+    if (!st) return;
+    if (st.coverage) {
+      S.name = String(st.coverage).replace(/,.*$/, '');
+      $('coverage').textContent = /version/i.test(st.coverage) ? st.coverage : st.coverage + ', first version';
+    }
+    var sc = st.score, box = $('score');
+    if (sc && typeof sc === 'object' && sc.points != null) {
+      clear(box);
+      var stats = el('div', 'stats');
+      function stat(big, small) { var d = el('div'); d.appendChild(el('b', null, big)); d.appendChild(el('span', null, small)); stats.appendChild(d); }
+      var ag = Number(sc.agreement);
+      stat(String(sc.points), 'held-back points');
+      if (isFinite(ag)) stat((ag <= 1 ? ag * 100 : ag).toFixed(ag <= 1 && ag * 100 % 1 || ag > 1 && ag % 1 ? 1 : 0) + '%', 'agree with the label');
+      if (sc.wrongYes != null) stat(String(sc.wrongYes), Number(sc.wrongYes) === 1 ? 'wrong yes' : 'wrong yeses');
+      box.appendChild(stats);
+      box.appendChild(el('p', 'sub', 'Scored' + (sc.date ? ' ' + sc.date : '') + ' against real places with known answers that the builders never saw. A wrong yes is the costly kind: the page said yes where camping is not allowed.'));
+    } else {
+      clear(box);
+      box.appendChild(el('p', 'notyet', 'Not scored yet'));
+      box.appendChild(el('p', 'sub', 'The answers will be scored against real places with known answers that the builders never saw. The result goes here.'));
+    }
+    [['needs', st.needs], ['next', st.next]].forEach(function (p) {
+      var ul = $(p[0]); if (!Array.isArray(p[1]) || !p[1].length) return;
+      clear(ul); p[1].forEach(function (t) { ul.appendChild(el('li', null, String(t))); });
+    });
+  }).catch(function () { /* keep the defaults */ });
+}
+
+/* ---------- start ---------- */
+readTheme();
+resize();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
+window.addEventListener('resize', resize);
+try {
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(readTheme);
+} catch (e) {}
+try { new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(invalidate);
+if (isFinite(store.lat) && isFinite(store.lon) && store.lat != null && store.lon != null) {
+  S.pin = { lat: +store.lat, lon: +store.lon };
+  $('lat').value = fmt(S.pin.lat); $('lon').value = fmt(S.pin.lon);
+  showWaiting();
+}
+loadStatus();
+requestAnimationFrame(function () {
+  setTimeout(function () {
+    loadAll().catch(function (err) {
+      S.failed = 'The data for ' + S.name + ' could not be loaded (' + (err && err.message ? err.message : 'unknown error') + ').';
+      $('loadtext').textContent = 'Could not load ' + S.name + '. Reload to try again.';
+      if (S.pin) compute();
+    });
+  }, 0);
+});
+})();
+</script>
+</body>
+</html>
