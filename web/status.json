@@ -1,5 +1,10 @@
 {
-  "score": null,
+  "score": {
+    "points": 231,
+    "agreement": 75.3,
+    "wrongYes": 1,
+    "date": "2026-12-24"
+  },
   "coverage": "Nevada, first version",
   "needs": [
     "Join the Apple Developer Program ($99 a year), so the iPhone build can go to TestFlight.",
@@ -7,7 +12,8 @@
     "Next time you are out in the camper, check three verdicts against the signs on the ground."
   ],
   "next": [
-    "Score the Nevada verdicts on hidden real points and fix every wrong yes.",
+    "Check all 68 rules and the 231 hidden test points against the agencies' own pages, now that those sites can be opened.",
+    "Fix the one wrong yes and lift the score from 75% to the 98% bar.",
     "Add the other 49 states, state by state, each scored before it ships.",
     "Build the iPhone app around the same engine and data, fully offline."
   ]
