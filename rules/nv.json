@@ -1,7 +1,7 @@
 {
  "state": "NV",
  "checked": "2026-12-24",
- "note": "verified=true means the key facts of the rule were read on the cited primary page, opened on 2026-12-24 (evidence=primary_opened). verified=false rules carry evidence: primary_partial = some facts read on an opened primary page, the rest named in the text as not confirmed; primary_excerpt = only a search excerpt of the primary page; secondary_excerpt = mirror, press or third-party text; memory = written from the researcher's knowledge. The engine matches applies.unit and aliases by exact normalised name. outside_listed_sites on the Lake Tahoe rule is a hint for the engine: the answer away from a listed campground or corridor is no.",
+ "note": "Convention: yes = dispersed camping allowed at that spot under the general rule; check = only at designated sites, by permit or fee, subject to a seasonal or closure order, or reachable only on foot (designated wilderness, wilderness study areas); no = camping not allowed at that spot at all. outside_listed_sites: \"no\" marks a unit or class where camping is allowed only in designated campgrounds or sites: the rule's own answer (check) is for a listed site, and the answer anywhere else in the unit is no. verified=true means the key facts of the rule were read on the cited primary page, opened on 2026-12-24 (evidence=primary_opened). verified=false rules carry evidence: primary_partial = some facts read on an opened primary page, the rest named in the text as not confirmed; primary_excerpt = only a search excerpt of the primary page; secondary_excerpt = mirror, press or third-party text; memory = written from the researcher's knowledge. The engine matches applies.unit and aliases by exact normalised name.",
  "rules": [
   {
    "id": "nv-blm-dispersed",
@@ -126,8 +126,8 @@
     "cls": "TRIBAL"
    },
    "answer": "no",
-   "headline": "No, unless the tribe gives permission or sells you a permit.",
-   "text": "Tribal land is not public land and each tribe sets its own rules. Camping needs the tribe's permission, usually a paid tribal permit at named sites (for example Pyramid Lake). Without that, staying overnight is trespass under tribal and state law.",
+   "headline": "No: tribal land. Camping only with the tribe's own permit or permission.",
+   "text": "Tribal land is not public land and each tribe sets its own rules. Camping needs the tribe's permission, usually a paid tribal permit valid only at the sites the tribe names. Without it, staying overnight is trespass under tribal and state law. Ask the tribe's office before going; for Pyramid Lake that is the Pyramid Lake Paiute Tribe ranger station in Sutcliffe.",
    "cite": "Tribal law of the governing tribe; 25 U.S.C. 1302 (tribal self-government); NRS 207.200 (trespass)",
    "source_url": "https://www.leg.state.nv.us/nrs/NRS-207.html#NRS207Sec200",
    "checked": "2026-12-24",
@@ -152,7 +152,8 @@
     "move_miles": null
    },
    "verified": false,
-   "evidence": "secondary_excerpt"
+   "evidence": "secondary_excerpt",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-state-wildlife",
@@ -178,10 +179,10 @@
    "applies": {
     "cls": "STATE"
    },
-   "answer": "check",
-   "headline": "Check first: other state land is not open camping land; ask the agency that manages it.",
-   "text": "State-owned land outside parks and wildlife areas (state trust parcels, university, prison, highway and other agency land) has no general right to camp. Use needs authorization from the State Land Registrar or the agency that holds the parcel. Treat it as closed until you have confirmed otherwise.",
-   "cite": "NRS 322.100, 322.1003 (authorization for use of state land); NAC 321.030",
+   "answer": "no",
+   "headline": "No: other state land is not open to camping without written authorization.",
+   "text": "State-owned land outside state parks and wildlife management areas (state trust and grant parcels, university, prison, highway maintenance and other agency land, state open space) carries no public right to camp. Any use needs authorization from the State Land Registrar or the agency that holds the parcel; staying without it is trespass. State parks and wildlife management areas have their own rules and are answered separately. The statute pages could not be opened from this machine, so this rule is written from the researcher's knowledge of them.",
+   "cite": "NRS 322.100 to 322.170 (authorization for use of state land); NRS 321.001 (State Land Registrar); NRS 207.200 (trespass)",
    "source_url": "https://www.leg.state.nv.us/nrs/NRS-322.html",
    "checked": "2026-12-24",
    "stay": null,
@@ -193,10 +194,10 @@
    "applies": {
     "cls": "LOCAL"
    },
-   "answer": "check",
-   "headline": "Check first: county and city land allows camping only in an official campground.",
-   "text": "County and city land is governed by local code, and camping is normally allowed only in a developed campground the county or city runs. Clark County (since Feb. 1, 2025), the City of Las Vegas and Washoe County make camping or sleeping in public places a misdemeanor. Look for a posted campground and its rules before staying.",
-   "cite": "Clark County public camping ordinance (adopted Nov. 2024, effective Feb. 1, 2025); Las Vegas Municipal Code ch. 10.86; Washoe County Code ch. 50 (2024 camping ordinance)",
+   "answer": "no",
+   "headline": "No: city and county land is closed to camping, except inside an official campground.",
+   "text": "City and county land in Nevada (parks, trails, open space, flood channels, golf courses, public buildings and lots) is governed by local code, and the codes in the populated counties ban camping on it. Clark County's ordinance, in force since February 1, 2025, makes it a misdemeanor to camp, lie down, sleep or store personal property in public places, including any public right-of-way, trail, park or park facility, public building, publicly owned parking lot or publicly owned land. The City of Las Vegas makes camping or sleeping in public rights-of-way a misdemeanor citywide, and Washoe County makes it a misdemeanor to camp on county-owned property or within 1,000 feet of the Truckee River. The only exception is a campground the county or city itself runs and posts. These ordinances were read in news and bar journal reports, not on the county or city code sites, which could not be opened from this machine.",
+   "cite": "Clark County public camping ordinance (adopted Nov. 2024, effective Feb. 1, 2025; Clark County Code title 12); Las Vegas Municipal Code ch. 10.86; Washoe County Code ch. 50 (2024 camping ordinance); 43 CFR 8365.1-7 for the same rule on adjoining federal land",
    "source_url": "https://www.clarkcountynv.gov/",
    "checked": "2026-12-24",
    "stay": null,
@@ -238,8 +239,8 @@
    "applies": {
     "kind": "WILDERNESS"
    },
-   "answer": "yes",
-   "headline": "On foot or horseback only: no motor vehicles, bikes or carts in designated wilderness.",
+   "answer": "check",
+   "headline": "Check first: designated wilderness. Camping is on foot or horseback only; no vehicles, bikes or carts.",
    "text": "Camping on foot or with pack stock is allowed in designated wilderness unless the unit says otherwise: tents, tarpaulins and similar devices for overnight camping are allowed. Motor vehicles, motorized equipment and other mechanical transport, including bicycles, are prohibited, so park outside the boundary and walk in. The managing agency's stay limit applies.",
    "cite": "43 CFR 6302.20(d) and (f) (BLM wilderness); 36 CFR 261.18 (National Forest wilderness); Wilderness Act sec. 4(c), 16 U.S.C. 1133(c) (statute not opened this session)",
    "source_url": "https://www.ecfr.gov/current/title-43/section-6302.20",
@@ -253,9 +254,9 @@
    "applies": {
     "kind": "WSA"
    },
-   "answer": "yes",
-   "headline": "Yes for primitive camping: vehicles only on the routes that already existed, no new tracks.",
-   "text": "Wilderness study areas are BLM land and BLM Nevada's dispersed camping rule applies: 14 days within a 28-day interval, then move outside a 25-mile radius. BLM Nevada states that, unlike designated wilderness where no mechanized or motorized travel is allowed, wilderness study areas may allow limited mechanized and motorized travel on existing primitive routes. Do not drive off those routes to reach a campsite.",
+   "answer": "check",
+   "headline": "Check first: wilderness study area. Primitive camping reached on foot; no driving off the few existing routes.",
+   "text": "Wilderness study areas are BLM land managed to keep their wilderness character. Primitive camping is allowed under BLM Nevada's dispersed camping rule (14 days within a 28-day interval, then move outside a 25-mile radius), but you cannot drive to a campsite of your choosing: BLM Nevada states that wilderness study areas may allow only limited mechanized and motorized travel on existing primitive routes, and no new tracks. Treat the spot as walk-in: park outside the boundary, or on an existing route the field office confirms is open, and carry your camp in.",
    "cite": "BLM Nevada occupancy stay limitation under 43 CFR 8365.1-6; 43 CFR 8365.1-2; BLM Nevada recreation page (wilderness study area travel); FLPMA sec. 603(c), 43 U.S.C. 1782(c) and BLM Manual 6330 (not opened this session)",
    "source_url": "https://www.blm.gov/nevada/recreation",
    "checked": "2026-12-24",
@@ -274,7 +275,7 @@
    },
    "answer": "check",
    "headline": "Check first: areas of critical environmental concern often limit or ban camping.",
-   "text": "An area of critical environmental concern is managed under its own plan to protect a specific resource. Many limit camping to designated sites or ban it and restrict vehicles to designated routes. Check the field office's rule for this ACEC before you camp.",
+   "text": "An area of critical environmental concern is managed under its own plan to protect a specific resource. Many limit camping to designated sites or ban it, and the desert tortoise ACECs of Clark County restrict vehicles to designated roads and trails. Where the BLM's own page or plan was read and says camping continues (Piute-Eldorado, the Gold Butte tortoise ACECs) or is limited to designated sites (Soldier Meadows, High Rock Canyon), this map has a rule for that ACEC; for every other one (Mormon Mesa, Coyote Springs, Rainbow Gardens, Amargosa Mesquite, Ash Meadows, Big Dune and the rest) no camping statement was found on an opened agency page, so check with the field office before you camp.",
    "cite": "43 U.S.C. 1712(c)(3); 43 CFR 1610.7-2; the ACEC's resource management plan and any supplementary rules under 43 CFR 8365.1-6",
    "source_url": "https://www.blm.gov/programs/planning-and-nepa/planning-101/special-planning-designations/acec",
    "checked": "2026-12-24",
@@ -374,7 +375,8 @@
     "move_miles": null
    },
    "verified": false,
-   "evidence": "secondary_excerpt"
+   "evidence": "secondary_excerpt",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-kind-closure",
@@ -427,14 +429,29 @@
     "kind": "SPECIAL_RULE"
    },
    "answer": "check",
-   "headline": "Check first: a local rule changes the normal camping rules here.",
-   "text": "This area has a supplementary rule or order (shorter stay limit, designated sites only, fee, or seasonal restriction). Read the unit's rule before camping.",
-   "cite": "43 CFR 8365.1-6; 36 CFR 261.50",
-   "source_url": "https://www.ecfr.gov/current/title-43/section-8365.1-6",
+   "headline": "Check first: this recreation or special management area has its own camping rules.",
+   "text": "Special recreation management areas, BLM recreation areas, research natural areas and similar special areas are run under their own plan, supplementary rules or orders: some charge a fee, some allow camping only in designated or staging areas, some set a shorter stay limit and some are closed to camping. The BLM says rules can vary by local area and that dispersed camping is allowed unless an area is posted closed to camping or has specific restrictions. Read the area's page or call the managing office before camping.",
+   "cite": "43 CFR 8365.1-6 (supplementary rules); 43 CFR 8364.1 (closure orders); 36 CFR 261.50 (Forest Service orders); BLM Camping on Public Lands page",
+   "source_url": "https://www.blm.gov/programs/recreation/camping",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": true,
+   "evidence": "primary_opened"
+  },
+  {
+   "id": "nv-built-up",
+   "applies": {
+    "kind": "BUILT_UP"
+   },
+   "answer": "check",
+   "headline": "Check first: small public parcel inside or hemmed in by a town, where city and county camping bans usually apply.",
+   "text": "This is a small piece of public land inside or surrounded by a built-up area. The 14-day dispersed camping rule does not override local closures: federal rules say State and local laws and ordinances apply on BLM public land and are enforced by State and local authorities, the BLM says dispersed camping is allowed only where an area is not posted closed to camping and has no specific restriction, and the BLM Las Vegas Field Office has closed selected public land in the Las Vegas Valley to occupancy and camping. Local codes ban camping in public places: Clark County (in force February 1, 2025: no camping, sleeping or storing property on any public right-of-way, trail, park or publicly owned land), the City of Las Vegas (camping or sleeping in public rights-of-way is a misdemeanor citywide) and Washoe County (no camping on county property or within 1,000 feet of the Truckee River); Reno and Sparks have their own bans. Call the BLM field office and check the city or county code before staying. The federal rules were read on the cited pages; the local ordinances only in press and bar journal reports.",
+   "cite": "43 CFR 8365.1-7 (State and local laws apply on public lands); 43 CFR 8364.1 (closure orders); BLM Las Vegas Field Office Occupancy and Camping Closure (1998, not opened); Clark County public camping ordinance (effective Feb. 1, 2025); Las Vegas Municipal Code ch. 10.86; Washoe County Code ch. 50",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-8365.1-7",
    "checked": "2026-12-24",
    "stay": null,
    "verified": false,
-   "evidence": "memory"
+   "evidence": "primary_partial"
   },
   {
    "id": "nv-unit-htnf",
@@ -534,8 +551,8 @@
    "applies": {
     "unit": "Mt. Charleston Wilderness"
    },
-   "answer": "yes",
-   "headline": "On foot only: 14 days in any 30, no campfires, no vehicles.",
+   "answer": "check",
+   "headline": "Check first: wilderness, on foot only. 14 days in any 30, no campfires, no vehicles.",
    "text": "Backpack camping is allowed in the Mt. Charleston Wilderness. Confirmed on opened pages: the forest-wide limit of 14 days in any 30, no motor vehicles or bicycles in national forest wilderness, and the year-round campfire ban covering the areas west of Highway 158 (gas stoves allowed). Not confirmed: the group size limit of 12, which comes from a fact sheet that was not opened.",
    "cite": "36 CFR 261.18; Humboldt-Toiyabe National Forest Order 04-17-24-04; Spring Mountains NRA year-round fire restriction order (36 CFR 261.52(a))",
    "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/year-round-fire-restrictions-spring-mountains-national-recreation-area",
@@ -601,7 +618,7 @@
    },
    "answer": "check",
    "headline": "Check first: Red Rock Canyon. Only the developed campground; no camping on or from the Scenic Drive.",
-   "text": "Camping is permitted at the developed Red Rock Canyon Campground on State Route 159, two miles east of the visitor center, by Recreation.gov reservation from September 1 to May 31; the campground is closed June 1 to August 31. Camping is not permitted on or from the Scenic Loop Drive, which is day use only. Climbers can get a free late exit pass, or an overnight bivy permit for routes on Mt. Wilson, Levitation Wall, Rainbow Wall, Bridge Mountain, Hidden Wall and Buffalo Wall; the bivy permit covers the wall or summit only and does not allow camping in the canyons. The BLM points campers to dispersed sites on the unpaved routes off Lovell Canyon Road when the campground is closed.",
+   "text": "Camping is permitted at the developed Red Rock Canyon Campground on State Route 159, two miles east of the visitor center, by Recreation.gov reservation from September 1 to May 31; the campground is closed June 1 to August 31. Camping is not permitted on or from the Scenic Loop Drive, which is day use only. Climbers can get a free late exit pass, or an overnight bivy permit for routes on Mt. Wilson, Levitation Wall, Rainbow Wall, Bridge Mountain, Hidden Wall and Buffalo Wall; the bivy permit covers the wall or summit only and does not allow camping in the canyons. The BLM points campers to dispersed sites on the unpaved routes off Lovell Canyon Road when the campground is closed. Those Lovell Canyon routes are the one exception to campground-only: everywhere else in the conservation area, outside the campground, the answer is no.",
    "cite": "BLM Red Rock Canyon NCA recreation rules (camping and bivouac permits) and campground notice; supplementary rules under 43 CFR 8365.1-6",
    "source_url": "https://www.blm.gov/nevada/red-rock-canyon-nca/recreation",
    "checked": "2026-12-24",
@@ -609,9 +626,10 @@
    "verified": true,
    "evidence": "primary_opened",
    "aliases": [
-    "Red Rock Canyon NCA",
-    "Red Rock Canyon"
-   ]
+    "Red Rock Canyon",
+    "Red Rock Canyon NCA"
+   ],
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-sloan",
@@ -619,14 +637,14 @@
     "unit": "Sloan Canyon National Conservation Area"
    },
    "answer": "check",
-   "headline": "Check first: no car camping; backpack camping only in the wilderness and far south-east part.",
-   "text": "Sloan Canyon is managed mainly for day use next to Henderson. Overnight backpack camping is reported as allowed only in the North McCullough Wilderness and the south-eastern part of the area, not in the part inside the Las Vegas Valley, and there are no drive-in campsites. Call the BLM Red Rock/Sloan Field Office (702-515-5350) before planning a night here.",
-   "cite": "Sloan Canyon NCA Resource Management Plan (2006); BLM Las Vegas Valley occupancy and camping closure; 43 CFR 8365.1-6",
-   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada/sloan-canyon-nca",
+   "headline": "Check first: Sloan Canyon. No campsites or drive-in camping; primitive walk-in camping only in the plan's camping zone and the wilderness, never in the petroglyph area.",
+   "text": "The Sloan Canyon Resource Management Plan (2006) says: no camping sites, water or other amenities are provided; primitive, dispersed camping is allowed in the areas shown on the plan's Camping Map (Figure 2.6) and within the North McCullough Wilderness, except in the Petroglyph Management Area; camping is prohibited within a quarter mile of water sources; the Petroglyph Management Area is day use only, with fires, camping and night use prohibited; campfires only in fire pans or on fire blankets; and a permit is required for overnight parking to support camping. The Camping Map itself was not read, so the zone boundary is not in this rule: call the BLM Red Rock/Sloan Field Office (702-515-5350) before planning a night here. The district also lists a Sloan Canyon temporary closure order (not read).",
+   "cite": "Sloan Canyon National Conservation Area Approved Resource Management Plan (2006), decisions REC 16 to REC 19 and WLD 20 to WLD 22; 43 CFR 6302.20 (wilderness)",
+   "source_url": "https://www.blm.gov/sites/blm.gov/files/uploads/Nevada-Sloan%20Canyon-06_Approved%20RMP.pdf",
    "checked": "2026-12-24",
    "stay": null,
-   "verified": false,
-   "evidence": "secondary_excerpt",
+   "verified": true,
+   "evidence": "primary_opened",
    "aliases": [
     "Sloan Canyon NCA"
    ]
@@ -663,7 +681,10 @@
    "checked": "2026-12-24",
    "stay": null,
    "verified": false,
-   "evidence": "primary_excerpt"
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Las Vegas Valley Special Recreation Management Area"
+   ]
   },
   {
    "id": "nv-unit-logandale",
@@ -684,6 +705,10 @@
    "verified": true,
    "evidence": "primary_opened",
    "aliases": [
+    "Logandale",
+    "Logandale Trails Recreation Area",
+    "Logandale Trails SRMA",
+    "Logandale Trails Special Recreation Management Area",
     "Logandale Trails System"
    ]
   },
@@ -706,8 +731,10 @@
    "verified": true,
    "evidence": "primary_opened",
    "aliases": [
+    "Amargosa Big Dune",
     "Big Dune Recreation Area",
-    "Amargosa Big Dune"
+    "Big Dune SRMA",
+    "Big Dune Special Recreation Management Area"
    ]
   },
   {
@@ -725,7 +752,11 @@
    "verified": true,
    "evidence": "primary_opened",
    "aliases": [
-    "Sand Mountain"
+    "Sand Mountain",
+    "Sand Mountain OHV Area",
+    "Sand Mountain Recreation Area SRMA",
+    "Sand Mountain SRMA",
+    "Sand Mountain Special Recreation Management Area"
    ]
   },
   {
@@ -824,7 +855,8 @@
    "evidence": "primary_partial",
    "aliases": [
     "High Rock Canyon ACEC"
-   ]
+   ],
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-soldier-meadows",
@@ -842,7 +874,8 @@
    "evidence": "primary_opened",
    "aliases": [
     "Soldier Meadows"
-   ]
+   ],
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-lake-mead",
@@ -883,7 +916,8 @@
     "move_miles": 1
    },
    "verified": true,
-   "evidence": "primary_opened"
+   "evidence": "primary_opened",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-great-basin",
@@ -1017,7 +1051,8 @@
    "evidence": "primary_opened",
    "aliases": [
     "Pahranagat NWR"
-   ]
+   ],
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-ruby-lake",
@@ -1053,7 +1088,8 @@
    "evidence": "primary_opened",
    "aliases": [
     "Stillwater NWR"
-   ]
+   ],
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-moapa-valley",
@@ -1108,7 +1144,8 @@
     "move_miles": null
    },
    "verified": true,
-   "evidence": "primary_opened"
+   "evidence": "primary_opened",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-cave-lake",
@@ -1127,7 +1164,8 @@
     "move_miles": null
    },
    "verified": true,
-   "evidence": "primary_opened"
+   "evidence": "primary_opened",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-spring-valley",
@@ -1146,22 +1184,23 @@
     "move_miles": null
    },
    "verified": true,
-   "evidence": "primary_opened"
+   "evidence": "primary_opened",
+   "outside_listed_sites": "no"
   },
   {
    "id": "nv-unit-pyramid-lake",
    "applies": {
     "unit": "Pyramid Lake Paiute Reservation"
    },
-   "answer": "check",
-   "headline": "Tribal permit required; camp only at the beaches the tribe has opened.",
-   "text": "Pyramid Lake is on the Pyramid Lake Paiute Tribe's reservation. Camping needs a tribal camping permit and is allowed only at the designated beaches; some shoreline, including the Pyramid and Needles area, is closed to the public.",
-   "cite": "Pyramid Lake Paiute Tribe recreation regulations (tribal law)",
+   "answer": "no",
+   "headline": "No without a tribal permit: Pyramid Lake. Camp only at the beaches the tribe has opened, with a permit bought first.",
+   "text": "Pyramid Lake is on the Pyramid Lake Paiute Tribe's reservation. Non-members may not camp, boat or fish on the reservation without first buying a tribal permit, and camping is allowed only at the beaches the tribe has opened (west shore); the south and east shores, including the Pyramid and the Needles, are closed to the public. Permits are sold at the tribe's ranger station, 2500 Lakeview Drive, Sutcliffe (775-476-1155), and by vendors in Nixon, Wadsworth and Reno/Sparks. This map cannot tell an open beach from the rest of the reservation, so the answer here is no until you hold a permit for a named beach. Facts are from search excerpts of tribal notices and a BLM release; the tribe's site could not be opened.",
+   "cite": "Pyramid Lake Paiute Tribe recreation regulations (tribal law); BLM release, Responsible recreation on public and tribal lands",
    "source_url": "https://pyramidlake.us/",
    "checked": "2026-12-24",
    "stay": null,
    "verified": false,
-   "evidence": "memory",
+   "evidence": "secondary_excerpt",
    "aliases": [
     "Pyramid Lake Indian Reservation",
     "Pyramid Lake"
@@ -1305,7 +1344,242 @@
    "checked": "2026-12-24",
    "stay": null,
    "verified": false,
-   "evidence": "secondary_excerpt"
+   "evidence": "secondary_excerpt",
+   "aliases": [
+    "Black Rock Playa Event Closure",
+    "Black Rock Playa Temporary Closure",
+    "Burning Man Closure Area",
+    "Burning Man Event Closure"
+   ]
+  },
+  {
+   "id": "nv-unit-spring-mountains-corridors",
+   "applies": {
+    "unit": "Spring Mountains NRA Developed Canyons"
+   },
+   "answer": "check",
+   "headline": "Check first: Kyle, Lee and Deer Creek canyons. Campgrounds only; no roadside camping in the developed canyons.",
+   "text": "In the developed Kyle Canyon, Lee Canyon and Deer Creek corridors of the Spring Mountains (State Routes 156, 157 and 158) camp only in a Forest Service campground: Fletcher View, Kyle Canyon, Hilltop, McWilliams or Mahogany Grove (group). Camping at Lee Canyon Meadows is prohibited by order. The campground list and the Lee Canyon Meadows order were read on Forest Service pages; the rule that roadside and dispersed camping is barred through the rest of these corridors was not found on an opened page and is written from the researcher's knowledge. Call the Spring Mountains NRA office (702-872-5486).",
+   "cite": "Humboldt-Toiyabe National Forest Order 04-17-25-10 (Lee Canyon Meadows); Spring Mountains NRA General Management Plan and motor vehicle use map (not opened); 36 CFR 261.58",
+   "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/recreation/spring-mountains-national-recreation-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_partial",
+   "aliases": [
+    "Kyle Canyon",
+    "Lee Canyon",
+    "Deer Creek",
+    "Kyle Canyon Developed Recreation Area",
+    "Lee Canyon Developed Recreation Area",
+    "Spring Mountains Developed Canyons"
+   ],
+   "outside_listed_sites": "no"
+  },
+  {
+   "id": "nv-unit-nellis-dunes",
+   "applies": {
+    "unit": "Nellis Dunes"
+   },
+   "answer": "no",
+   "headline": "No: Nellis Dunes is closed to camping.",
+   "text": "The BLM's page for the Nellis Dunes Off-Highway Vehicle Recreation Area says: \"This area is closed to camping and target shooting. No facilities or services are available within the recreation area.\" It is a day riding area north-east of Las Vegas.",
+   "cite": "BLM Nellis Dunes page; BLM Las Vegas Field Office closure under 43 CFR 8364.1",
+   "source_url": "https://www.blm.gov/visit/nellis-dunes",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Nellis Dunes SRMA",
+    "Nellis Dunes Special Recreation Management Area",
+    "Nellis Dunes Recreation Area",
+    "Nellis Dunes OHV Recreation Area",
+    "Nellis Dunes Off-Highway Vehicle Recreation Area",
+    "Nellis Dunes Recreation Lands"
+   ]
+  },
+  {
+   "id": "nv-unit-walker-lake",
+   "applies": {
+    "unit": "Walker Lake Recreation Area"
+   },
+   "answer": "check",
+   "headline": "Check first: Walker Lake. Fee campsites at Sportsman's Beach; dispersed shoreline camping at Tamarack and Twenty Mile beaches.",
+   "text": "The BLM's Walker Lake page says Sportsman's Beach has 34 developed campsites and a primitive camp area, with fees for overnight use ($6 a night per vehicle at a developed site, $4 a night in the primitive area; senior and access passes honored), and that Tamarack Beach and Twenty Mile Beach provide dispersed camping for RVs or tents along the shoreline. No potable water. The page gives no stay limit, so the BLM Nevada 14 days in 28 applies.",
+   "cite": "BLM Walker Lake Recreation Area page; 43 CFR 8365.2-3 (developed sites); BLM Nevada occupancy stay limitation under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/visit/walker-lake-recreation-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Walker Lake",
+    "Walker Lake SRMA",
+    "Walker Lake Special Recreation Management Area",
+    "Sportsman's Beach",
+    "Sportsmans Beach Recreation Site",
+    "Sportsman's Beach Recreation Site"
+   ]
+  },
+  {
+   "id": "nv-unit-moon-rocks",
+   "applies": {
+    "unit": "Moon Rocks OHV Area"
+   },
+   "answer": "yes",
+   "headline": "Yes: dispersed camping allowed unless marked prohibited, 14-day stay limit, no fee.",
+   "text": "The BLM's Moon Rocks page says: \"Dispersed camping is allowed unless marked as prohibited (due to flash flood areas). There are no designated campsites, but visitors can park RVs and trailers overnight in popular staging areas along Bedell Road and Antelope Road.\" No fee; stay limit 14 days. The wider area is a mix of public and private land, so stay on the BLM part. A temporary fire closure of the North Reno Recreation Area was issued on August 11, 2026: obey any closure posted when you arrive.",
+   "cite": "BLM Moon Rocks OHV Area page (stay limit 14 days); BLM Nevada occupancy stay limitation under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/visit/moon-rocks-ohv-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Moon Rocks",
+    "Moon Rocks Recreation Area",
+    "Moon Rocks SRMA",
+    "North Reno Recreation Area"
+   ]
+  },
+  {
+   "id": "nv-unit-hungry-valley",
+   "applies": {
+    "unit": "Hungry Valley OHV Area"
+   },
+   "answer": "check",
+   "headline": "Check first: Hungry Valley. Camping is being limited to defined camp areas, and part of the valley is tribal land.",
+   "text": "The BLM approved public health and safety improvements for the Hungry Valley off-highway vehicle area north of Reno (about 19,050 acres), including a fence to limit the uncontrolled, user-created expansion of camping areas. Hungry Valley also holds Reno-Sparks Indian Colony land, where the tribe's rules apply. The BLM's Moon Rocks page says dispersed camping is allowed in the Moon Rocks area unless marked prohibited. Look for signs and fences and camp in the established areas.",
+   "cite": "BLM decision on Hungry Valley Off-highway Vehicle Area Public Health and Safety Improvements; 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/press-release/bureau-land-management-approves-hungry-valley-highway-vehicle-area-public-health-and",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_partial",
+   "aliases": [
+    "Hungry Valley",
+    "Hungry Valley Recreation Area",
+    "Hungry Valley SRMA",
+    "Hungry Valley Special Recreation Management Area"
+   ]
+  },
+  {
+   "id": "nv-unit-wilson-canyon",
+   "applies": {
+    "unit": "Wilson Canyon"
+   },
+   "answer": "yes",
+   "headline": "Yes: overnight camping in the BLM staging areas north of the highway, 14-day stay limit, no fee.",
+   "text": "The BLM's Wilson Canyon page says of the BLM-managed part, on the north side of State Route 208: \"There are no designated campsites, but visitors can overnight RVs and trailers in popular staging areas near Highway NV-208.\" No fee; stay limit 14 days. Other sites in the canyon are run by the Forest Service and the Nevada Department of Transportation under their own rules.",
+   "cite": "BLM Wilson Canyon page (stay limit 14 days); BLM Nevada occupancy stay limitation under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/visit/wilson-canyon",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Wilson Canyon Recreation Area",
+    "Wilson Canyon SRMA",
+    "Wilson Canyon Special Recreation Management Area",
+    "Wilson Canyon OHV Area"
+   ]
+  },
+  {
+   "id": "nv-unit-water-canyon",
+   "applies": {
+    "unit": "Water Canyon Recreation Area"
+   },
+   "answer": "check",
+   "headline": "Check first: Water Canyon. Free camp sites, three-day limit.",
+   "text": "The BLM's Water Canyon page (Humboldt River Field Office, above Winnemucca) says the area offers sites for overnight camping at no charge and that \"Camping is limited to three days in the recreation area.\" Use the sites with the installed fire rings.",
+   "cite": "BLM Water Canyon Recreation Area page; supplementary rules under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/visit/water-canyon-recreation-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 3,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Water Canyon",
+    "Water Canyon SRMA",
+    "Water Canyon Recreation Management Zone"
+   ]
+  },
+  {
+   "id": "nv-unit-piute-eldorado-acec",
+   "applies": {
+    "unit": "Piute-Eldorado ACEC"
+   },
+   "answer": "yes",
+   "headline": "Yes: dispersed camping continues in the Piute-Eldorado ACEC; vehicles on designated routes only.",
+   "text": "The BLM's release approving the Piute-Eldorado ACEC management plan says hunting, birdwatching, camping, hiking and off-highway vehicle travel are popular recreational uses in the 330,000-acre area, that the plan does not change which routes are open or closed, and that it restores damage from vehicles driven off the routes designated in 1998. The BLM's draft plan says dispersed camping opportunities are found throughout the ACEC. Drive and park only on designated routes and camp on ground that is already disturbed beside them (desert tortoise habitat). Stay limit: 14 days within 28, then move outside a 25-mile radius.",
+   "cite": "BLM Piute-Eldorado ACEC Management Plan decision (press release) and preliminary draft plan sec. 2.4.4; Las Vegas Resource Management Plan (1998) route designations; BLM Nevada occupancy stay limitation under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/press-release/bureau-land-management-approves-piute-eldorado-area-critical-environmental-concern",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": true,
+   "evidence": "primary_opened",
+   "aliases": [
+    "Piute/Eldorado ACEC",
+    "Piute-Eldorado Valley ACEC",
+    "Piute-Eldorado Valley Area of Critical Environmental Concern",
+    "Piute-Eldorado Area of Critical Environmental Concern"
+   ]
+  },
+  {
+   "id": "nv-unit-gold-butte-acec",
+   "applies": {
+    "unit": "Gold Butte Part A ACEC"
+   },
+   "answer": "yes",
+   "headline": "Yes: primitive camping along open designated roads in Gold Butte, 14 days in 28.",
+   "text": "These desert tortoise ACECs make up most of Gold Butte National Monument. The BLM's monument pages say primitive camping is available along the Gold Butte Back Country Byway and at Whitney Pocket and Cabin Canyon, that a person may not occupy undeveloped public lands or designated sites for more than 14 days within a 28 consecutive day period, and that motor vehicles are allowed only on open roads. A BLM route assessment for Gold Butte says the Las Vegas Resource Management Plan limits motorized use to designated roads and trails in the desert tortoise ACECs. So camp beside an open designated road on ground already disturbed, and do not drive off it. The 1998 plan's own ACEC prescriptions were not read.",
+   "cite": "BLM Gold Butte National Monument pages (stay limit; open roads); BLM Gold Butte route designation environmental assessment NV-052-2006-433; Las Vegas Resource Management Plan (1998, not opened); 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/visit/gold-butte-national-monument",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_partial",
+   "aliases": [
+    "Gold Butte Part B ACEC",
+    "Gold Butte Part C ACEC",
+    "Gold Butte ACEC",
+    "Gold Butte Part A",
+    "Gold Butte Part B",
+    "Gold Butte Part C"
+   ]
   }
  ],
  "notices": [
