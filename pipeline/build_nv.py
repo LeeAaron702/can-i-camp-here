@@ -9,7 +9,7 @@ Each feature is one polygon: rings[0] is the outer ring, the rest are holes
 (readers may use an even-odd test over all rings). Large complex polygons are
 cut into tiles so a bounding-box prefilter stays effective.
 """
-import json, os, sys, math, datetime
+import json, os, re, sys, math, datetime
 import shapely
 from shapely.geometry import shape, box, Point, Polygon
 from shapely.ops import unary_union
@@ -21,6 +21,17 @@ OUT = os.path.join(ROOT, "data", "packs", "nv")
 ND = 5
 TILE_PTS, TILE_DEG = 500, 0.1      # cut polygons with more points than this until tiles are this small
 REC_RADIUS_M = 150                 # recreation site points become circles of this radius
+COVER_PAD = 0.003                  # degrees (~300 m): the pack reaches this far past the county outline, so a
+                                   # point on the state line is never "outside coverage" (the strip holds real data)
+# Built-up context grid (context.json): share of private + local-government land within BUILTUP_R_M.
+BUILTUP_R_M = 1500
+FINE_DX, FINE_DY = 0.003, 0.00225  # ~250 m raster the share is computed on
+CTX_DX, CTX_DY = 0.006, 0.0045     # ~500 m cells stored in the pack (2 x 2 fine cells)
+BUILTUP_THRESHOLD = 0.6            # chosen from the distribution printed by the build: with city or county land
+                                   # nearby, 0.019% of BLM cells are at or over it (open desert 0, checkerboard ~0.5)
+BUILTUP_FLOOR = 0.5                # shares below this are stored as 0
+BUILTUP_LEVELS = 20
+TOWN_LOCAL_CELLS = 1               # this many ~250 m cells of local-government land within the radius mark a town
 
 INDEX = json.load(open(os.path.join(RAW, "_index.json")))
 MISSING = []
@@ -194,7 +205,7 @@ AGENCY = {
 
 def build_ownership(clip, units):
     forests = [(prep(shape(f["geometry"])), f["properties"]["forestname"]) for f in load("fs_forests") if f.get("geometry")]
-    feats, counts, open_parts, named = [], {}, [], {}
+    feats, counts, open_parts, named, blm_parts = [], {}, [], {}, []
 
     def emit(geom, cls, name, src):
         for t in tiles(geom):
@@ -229,6 +240,7 @@ def build_ownership(clip, units):
             elif cls == "BLM":
                 emit(p, cls, label, "blm_sma")
                 open_parts.append(p)
+                blm_parts.append(p)
             elif cls in trees:
                 for ucls, name, q in split_by_units(p, cutters[cls], trees[cls], NAME_PAD[cls]):
                     out_cls = ucls if (cls == "STATE" and ucls) else cls
@@ -252,7 +264,7 @@ def build_ownership(clip, units):
         if f.get("geometry"):
             for p in clip.clip(shape(f["geometry"])):
                 emit(p, "WATER", "Open water", "nv_sma_water")
-    return feats, counts, open_parts, {k: sorted(v) for k, v in named.items()}
+    return feats, counts, open_parts, {k: sorted(v) for k, v in named.items()}, blm_parts
 
 
 LABEL = {"NPS": "National Park Service land", "FWS": "National wildlife refuge (US Fish and Wildlife Service)"}
@@ -260,6 +272,7 @@ LABEL = {"NPS": "National Park Service land", "FWS": "National wildlife refuge (
 NCA_OFFICIAL = {"Black Rock Desert / High Rock Canyon":
                 "Black Rock Desert-High Rock Canyon Emigrant Trails National Conservation Area"}
 # Recreation management areas kept as named overlays (the rest are planning zones, not rules).
+REC_AREA_SUBTYPES = ("SRMA", "OHV Designated Area")
 REC_NAMED = {"Big Dune": "Big Dune", "Sand Mountain Recreation Area OHV": "Sand Mountain Recreation Area"}
 # The Las Vegas Field Office camping closure covers the BLM land of the urban Las Vegas Valley. The
 # closure map itself is not published as data (the disposal-boundary service needs a login), so the
@@ -281,17 +294,65 @@ def nca_kind(p):
     return "SPECIAL_RULE", name
 
 
+# What a recreation site means for camping (the `site` field of a DEVELOPED_REC overlay):
+#   camp       developed or fee campground, cabin: marked sites only             -> caps at check
+#   dispersed  the agency's own "camping area" (undeveloped, no fee)             -> does not downgrade a yes
+#   trailhead  trailhead or staging area with no fee                             -> does not downgrade a yes
+#   day_use    picnic or day-use site, visitor centre, resort, residence tract   -> no overnight camping
+#   other      any other developed site                                          -> caps at check
+FS_SITE = {"CAMPGROUND": "camp", "GROUP CAMPGROUND": "camp", "HORSE CAMP": "camp", "LOOKOUT/CABIN": "camp",
+           "CAMPING AREA": "dispersed", "TRAILHEAD": "trailhead", "OHV STAGING AREA": "trailhead",
+           "DAY USE AREA": "day_use", "PICNIC SITE": "day_use", "GROUP PICNIC SITE": "day_use",
+           "INTERPRETIVE SITE": "day_use", "INTERPRETIVE SITE (ADMIN)": "day_use",
+           "INTERPRETIVE VISITOR CENTER (MAJOR)": "day_use", "INTERPRETIVE VISITOR CENTER (MINOR)": "day_use",
+           "INFO SITE/FEE STATION": "day_use", "OBSERVATION SITE": "day_use", "SWIMMING SITE": "day_use",
+           "SNOWPARK": "day_use", "SNOWPLAY AREA": "day_use", "SKI AREA ALPINE": "day_use",
+           "TARGET RANGE": "day_use", "HOTEL, LODGE, RESORT": "day_use", "RECREATION RESIDENCE": "day_use",
+           "ORGANIZATION SITE": "day_use", "OTHER RECREATION CONCESSION SITE": "day_use",
+           "SPECIALIZED SPORT SITE": "day_use", "DOCUMENTARY SITE": "day_use"}
+DAY_USE_MAX_ACRES = 500            # a bigger "day use area" polygon is a trail system, not a site
+
+
+def fs_site(p):
+    site = FS_SITE.get((p.get("site_type") or "").upper(), "other")
+    if site in ("dispersed", "trailhead") and p.get("fee_charged") == "Y":
+        return "camp" if site == "dispersed" else "other"     # a fee site has its own rules
+    return site
+
+
+def blm_poly_site(p):
+    # The BLM polygon layer has one type field (campground or day use area); the agency's own feature
+    # name tells a primitive "camping area" or a trailhead from a developed campground.
+    name = (p.get("FET_NAME") or "").lower()
+    if p.get("FET_SUBTYPE") == "Campground" and re.search(r"camping areas?\b", name):
+        return "dispersed"
+    if p.get("FET_SUBTYPE") == "Campground" and re.search(r"trailhead|\bnth\b|\bsth\b", name):
+        return "trailhead"
+    if p.get("FET_SUBTYPE") == "Campground" or re.search(r"campground|campsite|group site", name):
+        return "camp"
+    return "day_use" if (p.get("GIS_ACRES") or 0) <= DAY_USE_MAX_ACRES else "other"
+
+
+def acres(g):
+    """Rough area in acres of a WGS84 geometry (flat-earth at its own latitude)."""
+    if g.is_empty:
+        return 0.0
+    return g.area * 111320 * math.cos(math.radians(g.centroid.y)) * 110574 / 4046.86
+
+
 def circle(x, y, r_m):
     kx, ky = 111320 * math.cos(math.radians(y)), 110574
     return Polygon([(x + r_m * math.cos(a * math.pi / 8) / kx, y + r_m * math.sin(a * math.pi / 8) / ky) for a in range(16)])
 
 
-def build_overlays(clip, units, desig, open_parts, rule_ids):
-    feats, counts = [], {}
+def build_overlays(clip, units, desig, open_parts, rule_ids, blm_parts):
+    feats, counts, srma = [], {}, []
 
-    def add(geom, kind, name, unit, src, do_clip=True, rule=None):
+    def add(geom, kind, name, unit, src, do_clip=True, rule=None, extra=None):
         parts = clip.clip(geom) if do_clip else polys(geom)
         props = {"kind": kind, "name": name, "unit": unit, "src": src}
+        if extra:
+            props.update(extra)
         if rule and rule in rule_ids:
             props["rule"] = rule
         for p in parts:
@@ -336,17 +397,29 @@ def build_overlays(clip, units, desig, open_parts, rule_ids):
             add(shape(f["geometry"]), "SPECIAL_RULE", n.strip(), "USFS", "fs_special")
     for f in load("blm_rec_poly"):
         p = f["properties"]
+        fname = " ".join((p.get("FET_NAME") or "").split())
         if f.get("geometry") and p.get("FET_SUBTYPE") in ("Campground", "Day Use Area"):
-            add(shape(f["geometry"]), "DEVELOPED_REC", "%s (%s)" % ((p.get("FET_NAME") or "BLM site").strip(), p["FET_SUBTYPE"].lower()),
-                (p.get("UNIT_NAME") or "").strip() or "BLM", "blm_rec_poly")
-        elif f.get("geometry") and p.get("ADMIN_ST") == "NV" and (p.get("FET_NAME") or "").strip() in REC_CLOSED:
-            kind, n, unit, rule_opts = REC_CLOSED[p["FET_NAME"].strip()]
-            add(shape(f["geometry"]), kind, n, unit, "blm_rec_poly", rule=next((r for r in rule_opts if r in rule_ids), None))
-        elif f.get("geometry") and p.get("ADMIN_ST") == "NV" and (p.get("FET_NAME") or "").strip() in REC_NAMED:
-            n = REC_NAMED[p["FET_NAME"].strip()]
-            add(shape(f["geometry"]), "SPECIAL_RULE", n, n, "blm_rec_poly")
-    for src, namef in (("blm_rec_camp_pts", lambda p: "%s (campground)" % (p.get("FET_NAME") or "BLM campground").strip()),
-                       ("fs_rec_sites", lambda p: "%s (%s)" % ((p.get("site_name") or "USFS site").strip().title(), (p.get("site_type") or "recreation site").lower()))):
+            add(shape(f["geometry"]), "DEVELOPED_REC", "%s (%s)" % (fname or "BLM site", p["FET_SUBTYPE"].lower()),
+                (p.get("UNIT_NAME") or "").strip() or "BLM", "blm_rec_poly", extra={"site": blm_poly_site(p)})
+        elif f.get("geometry") and p.get("ADMIN_ST") == "NV" and fname in REC_CLOSED:
+            kind, n, unit, rule_opts = REC_CLOSED[fname]
+            g = shape(f["geometry"])
+            add(g, kind, n, unit, "blm_rec_poly", rule=next((r for r in rule_opts if r in rule_ids), None), extra={"rec": "srma"})
+            srma.append((n, unit, p.get("FET_SUBTYPE"), g))
+        elif f.get("geometry") and p.get("ADMIN_ST") == "NV" and p.get("FET_SUBTYPE") in REC_AREA_SUBTYPES:
+            # Every Nevada special recreation management area and designated OHV area: these carry their
+            # own rules (fees, closures, limits). The feature name is the zone, `unit` the area it belongs to;
+            # a unit rule can match either. Extensive recreation management areas (ERMA) are left out:
+            # they are the ordinary remainder of a district, not a rule area.
+            n = REC_NAMED.get(fname, fname)
+            unit = REC_NAMED.get(fname) or " ".join((p.get("UNIT_NAME") or "").split()) or n
+            g = shape(f["geometry"])
+            add(g, "SPECIAL_RULE", n, unit, "blm_rec_poly", extra={"rec": "srma"})
+            srma.append((n, unit, p.get("FET_SUBTYPE"), g))
+    for src, namef, sitef in (
+            ("blm_rec_camp_pts", lambda p: "%s (campground)" % (p.get("FET_NAME") or "BLM campground").strip(), lambda p: "camp"),
+            ("fs_rec_sites", lambda p: "%s (%s)" % ((p.get("site_name") or "USFS site").strip().title(),
+                                                    (p.get("site_type") or "recreation site").lower()), fs_site)):
         unit = "BLM" if src.startswith("blm") else "USFS"
         for f in load(src):
             g = f.get("geometry")
@@ -354,7 +427,10 @@ def build_overlays(clip, units, desig, open_parts, rule_ids):
                 continue
             x, y = g["coordinates"][:2]
             if clip.prep.contains(Point(x, y)):
-                add(circle(x, y, REC_RADIUS_M), "DEVELOPED_REC", namef(f["properties"]), unit, src, do_clip=False)
+                site = sitef(f["properties"])
+                counts["site:" + site] = counts.get("site:" + site, 0) + 1
+                add(circle(x, y, REC_RADIUS_M), "DEVELOPED_REC", namef(f["properties"]), unit, src, do_clip=False,
+                    extra={"site": site})
     # Where PAD-US puts a park, refuge, range, reservation, state or local unit on land the ownership
     # layer calls BLM or national forest, the two sources disagree: lay the unit over it, so its rule
     # (or a check) applies. Strips narrower than ~100 m are border misalignment, not a disagreement.
@@ -370,10 +446,29 @@ def build_overlays(clip, units, desig, open_parts, rule_ids):
         core = unary_union(pieces).buffer(-0.0005).buffer(0.0005)
         if core.is_empty:
             continue
-        add(core, OVERLAY_KIND.get(cls, "SPECIAL_RULE"), name, name, "padus_units", do_clip=False)
+        # `cls` says whose unit this is, so the engine can apply that owner's rule (tribal, military: no).
+        add(core, OVERLAY_KIND.get(cls, "SPECIAL_RULE"), name, name, "padus_units", do_clip=False, extra={"cls": cls})
     for cls, name, g in desig:                # state parks designated over another owner's land
         add(g, "STATE_PARK", name, name, "padus_units", do_clip=False)
-    return feats, counts
+    return feats, counts, srma_report(srma, blm_parts, clip)
+
+
+def srma_report(srma, blm_parts, clip):
+    """Print each recreation management area's size and the share of Nevada BLM land they cover."""
+    if not srma:
+        return {}
+    blm_acres = sum(acres(p) for p in blm_parts)
+    union = unary_union([unary_union(clip.clip(g)) for _, _, _, g in srma])
+    up = prep(union)
+    covered = sum(acres(p if up.contains(p) else p.intersection(union)) for p in blm_parts if up.intersects(p))
+    print("recreation management areas (SRMA, OHV) as SPECIAL_RULE overlays: %d" % len(srma))
+    for n, unit, sub, g in sorted(srma, key=lambda t: -acres(t[3])):
+        print("   %10.0f acres  %-4s %-48s unit: %s" % (acres(g), sub[:4], n, unit))
+    print("   BLM land in Nevada: %.1f M acres; inside these areas: %.2f M acres (%.1f%%)"
+          % (blm_acres / 1e6, covered / 1e6, 100 * covered / blm_acres))
+    return {"count": len(srma), "blm_acres": round(blm_acres), "blm_acres_inside": round(covered),
+            "share_of_blm": round(covered / blm_acres, 4),
+            "areas": [{"name": n, "unit": unit, "type": sub, "acres": round(acres(g))} for n, unit, sub, g in srma]}
 
 
 def build_roads(clip):
@@ -403,6 +498,103 @@ def build_roads(clip):
     return feats
 
 
+def rle(row):
+    """Run-length code one row of small integers: a letter per level, followed by the run length if over 1."""
+    out, i, n = [], 0, len(row)
+    while i < n:
+        j = i
+        while j < n and row[j] == row[i]:
+            j += 1
+        out.append(chr(97 + int(row[i])) + (str(j - i) if j - i > 1 else ""))
+        i = j
+    return "".join(out)
+
+
+def build_context(cov, own):
+    """Built-up context: for ~500 m cells, the share of private + local-government land within 1.5 km.
+
+    Ownership is rasterised at ~250 m (cell centres); land in coverage with no polygon counts as private.
+    The share is taken over the cells inside coverage in a 1.5 km disc. Open desert is 0; the railroad
+    checkerboard is about 0.5; only a public parcel hemmed in by private or city land gets near 1."""
+    import numpy as np
+    w, s, e, n = cov.bounds
+    nx, ny = int(math.ceil((e - w) / FINE_DX / 2)) * 2, int(math.ceil((n - s) / FINE_DY / 2)) * 2
+    xs, ys = w + (np.arange(nx) + 0.5) * FINE_DX, s + (np.arange(ny) + 0.5) * FINE_DY
+    code = np.zeros((ny, nx), np.uint8)          # 0 nothing, 1 other public, 2 private or local, 3 BLM, 4 USFS
+    local = np.zeros((ny, nx), bool)             # city, county or district land: the sign of a town
+    val = {"PRIVATE": 2, "LOCAL": 2, "BLM": 3, "USFS": 4}
+    for ft in own:
+        b = ft["bbox"]
+        i0, i1 = max(0, int((b[0] - w) / FINE_DX)), min(nx, int((b[2] - w) / FINE_DX) + 1)
+        j0, j1 = max(0, int((b[1] - s) / FINE_DY)), min(ny, int((b[3] - s) / FINE_DY) + 1)
+        if i0 >= i1 or j0 >= j1:
+            continue
+        X, Y = np.meshgrid(xs[i0:i1], ys[j0:j1])
+        m = shapely.contains_xy(Polygon(ft["rings"][0], ft["rings"][1:]), X, Y)
+        v, sub = val.get(ft["cls"], 1), code[j0:j1, i0:i1]
+        if ft["cls"] == "LOCAL":
+            local[j0:j1, i0:i1] |= m
+        if v == 2:
+            sub[m & (sub == 0)] = 2              # a public polygon over the same cell wins (water over its owner)
+        else:
+            sub[m] = v
+    X, Y = np.meshgrid(xs, ys)
+    shapely.prepare(cov)
+    inside = shapely.contains_xy(cov, X, Y)
+    priv = (inside & ((code == 2) | (code == 0))).astype(np.float32)
+    loc = (inside & local).astype(np.float32)
+    insf = inside.astype(np.float32)
+    rx = BUILTUP_R_M / (111320 * math.cos(math.radians((s + n) / 2)) * FINE_DX)
+    ry = BUILTUP_R_M / (110574 * FINE_DY)
+    num, den, nloc = np.zeros_like(priv), np.zeros_like(priv), np.zeros_like(priv)
+
+    def shifted(a, dx, dy):
+        out = np.zeros_like(a)
+        ys0, ys1 = max(0, dy), min(ny, ny + dy)
+        xs0, xs1 = max(0, dx), min(nx, nx + dx)
+        out[ys0:ys1, xs0:xs1] = a[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
+        return out
+
+    for dy in range(-int(ry), int(ry) + 1):
+        for dx in range(-int(rx), int(rx) + 1):
+            if (dx / rx) ** 2 + (dy / ry) ** 2 <= 1:
+                num += shifted(priv, dx, dy)
+                den += shifted(insf, dx, dy)
+                nloc += shifted(loc, dx, dy)
+    share = np.where(den > 0, num / np.maximum(den, 1), 0)
+    town = nloc >= TOWN_LOCAL_CELLS              # local-government land within the radius
+    # the distribution on BLM and national forest land, to choose the threshold from
+    stats = {}
+    for name, v in (("BLM", 3), ("USFS", 4)):
+        sel = (code == v) & inside
+        cells, tw = share[sel], town[sel]
+        ts = (0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9)
+        stats[name] = {"cells": int(cells.size),
+                       "share_at_least": {("%.2f" % t): int((cells >= t).sum()) for t in ts},
+                       "share_at_least_with_local_land_nearby": {("%.2f" % t): int(((cells >= t) & tw).sum()) for t in ts}}
+        print("built-up share on %s land: %d cells of ~250 m (second column: with local-government land within %d m)"
+              % (name, cells.size, BUILTUP_R_M))
+        for t in ts:
+            c, ct = int((cells >= t).sum()), int(((cells >= t) & tw).sum())
+            print("   share >= %.2f: %7d cells (%.3f%%)   %6d (%.3f%%)" % (t, c, 100.0 * c / max(1, cells.size), ct, 100.0 * ct / max(1, cells.size)))
+    coarse = share.reshape(ny // 2, 2, nx // 2, 2).mean(axis=(1, 3))
+    ctown = town.reshape(ny // 2, 2, nx // 2, 2).any(axis=(1, 3))
+    q = np.where(coarse >= BUILTUP_FLOOR, np.rint(coarse * BUILTUP_LEVELS), 0).astype(np.int16)
+    q = np.where((q > 0) & ctown, q - 32, q)     # capital letter: local-government land nearby (a town)
+    flagged = stats["BLM"]["share_at_least_with_local_land_nearby"]["%.2f" % BUILTUP_THRESHOLD]
+    return {"builtup": {
+        "what": "share of private + local-government land within %d m, on a grid; rows run south to north, "
+                "each row west to east, run-length coded: a letter (a = 0 ... %s = 1.0, steps of 1/%d) then the "
+                "run length when over 1. Shares below %.2f are stored as 0. A capital letter means city, county "
+                "or district land lies within the same distance: the sign of a town rather than a ranch. "
+                "The engine turns a yes into check only on a capital letter at or over the threshold."
+                % (BUILTUP_R_M, chr(97 + BUILTUP_LEVELS), BUILTUP_LEVELS, BUILTUP_FLOOR),
+        "w": round(w, 6), "s": round(s, 6), "dx": CTX_DX, "dy": CTX_DY, "nx": nx // 2, "ny": ny // 2,
+        "radius_m": BUILTUP_R_M, "levels": BUILTUP_LEVELS, "threshold": BUILTUP_THRESHOLD, "src": "blm_sma",
+        "stats": stats, "blm_share_flagged": round(flagged / max(1, stats["BLM"]["cells"]), 5),
+        "rows": [rle(r) for r in q]}}
+
+
 def dump(name, obj):
     p = os.path.join(OUT, name)
     with open(p, "w") as f:
@@ -418,19 +610,25 @@ def main():
     nv = unary_union([c.buffer(0) for c in counties]).buffer(1e-6).buffer(-1e-6)
     nv = max(polys(nv), key=lambda p: p.area)
     nv = Polygon(nv.exterior)   # no interior gaps
-    clip = Clipper(nv)
+    # Coverage reaches ~300 m past the outline: the county lines, the ownership layer and the park
+    # boundaries do not agree to the metre on the state line, and the strip holds the neighbours' real data.
+    cov = nv.buffer(COVER_PAD)
+    cov = Polygon(max(polys(cov), key=lambda p: p.area).exterior)
+    clip = Clipper(cov)
 
     rules_path = os.path.join(ROOT, "rules", "nv.json")
     rule_ids = {r["id"] for r in json.load(open(rules_path))["rules"]} if os.path.exists(rules_path) else set()
     units, desig = padus_units(clip)
-    own, own_counts, open_parts, named = build_ownership(clip, units)
-    ov, ov_counts = build_overlays(clip, units, desig, open_parts, rule_ids)
+    own, own_counts, open_parts, named, blm_parts = build_ownership(clip, units)
+    ov, ov_counts, srma = build_overlays(clip, units, desig, open_parts, rule_ids, blm_parts)
     roads = build_roads(clip)
+    context = build_context(cov, own)
 
     sizes = {
         "ownership.json": dump("ownership.json", {"features": own}),
         "overlays.json": dump("overlays.json", {"features": ov}),
         "roads.json": dump("roads.json", {"src": "fs_mvum_roads", "features": roads}),
+        "context.json": dump("context.json", context),
     }
     sources = []
     for k, v in INDEX.items():
@@ -439,11 +637,13 @@ def main():
         sources.append({"id": k, "name": v["name"], "url": v["url"], "date": v["retrieved"],
                         "date_kind": "retrieved from the live service on this date; the service publishes no edition date",
                         "features_downloaded": v["count"]})
-    w, s, e, n = nv.bounds
+    w, s, e, n = cov.bounds
     meta = {
         "state": "NV", "bbox": [round(w, ND), round(s, ND), round(e, ND), round(n, ND)],
         "built": datetime.date.today().isoformat(), "sources": sources,
-        "coverage": [ring(nv.exterior.coords)],
+        "coverage": [ring(cov.simplify(0.00002).exterior.coords)],
+        "coverage_note": "Nevada county outline (Census Bureau) widened by about %d m" % round(COVER_PAD * 100000),
+        "recreation_management_areas": srma,
         "counts": {"ownership": own_counts, "overlays": ov_counts, "roads": len(roads)},
         "named_units": named,
         "missing_layers": MISSING,
@@ -455,7 +655,10 @@ def main():
             "The Las Vegas Valley camping closure is drawn with the BLM's Las Vegas Valley special recreation management area polygon; the closure map itself is not published as data.",
             "Water bodies come from the BLM Nevada state ownership layer and lie on top of the managing agency's polygon.",
             "MVUM roads carry no dispersed-camping attribute in the published service; roads are supporting information only.",
-            "Recreation site points are drawn as %d m circles." % REC_RADIUS_M,
+            "Recreation site points are drawn as %d m circles. Each developed recreation overlay has a `site` field (camp, dispersed, trailhead, day_use, other) from the source's site type and fee fields." % REC_RADIUS_M,
+            "BLM special recreation management areas and designated OHV areas are SPECIAL_RULE overlays (rec: srma); extensive recreation management areas are left out.",
+            "context.json holds the built-up grid: share of private + local-government land within %d m, in ~500 m cells." % BUILTUP_R_M,
+            "The pack reaches about 300 m past the state outline, with the neighbouring states' real ownership data in that strip.",
             "Temporary closures and fire restrictions are not included.",
         ],
     }
