@@ -1,0 +1,1240 @@
+{
+ "state": "NV",
+ "checked": "2026-12-24",
+ "note": "verified=true would mean the source page was opened and read in full. This session's network blocked every source host, so no page could be opened and every rule is verified=false. 'evidence' says what backs the rule: primary_excerpt = the search tool returned text of the cited primary page supporting the key facts; secondary_excerpt = supported only by a mirror, press or third-party page, or only partly by the primary page; memory = written from the researcher's knowledge.",
+ "rules": [
+  {
+   "id": "nv-blm-dispersed",
+   "applies": {
+    "cls": "BLM"
+   },
+   "answer": "yes",
+   "headline": "Yes: free dispersed camping, 14 days in any 28, then move 25 miles.",
+   "text": "Dispersed camping is allowed on undeveloped BLM public land in Nevada unless the area is posted closed to camping. You may stay 14 days within any 28-day period, then you and your gear must move outside a 25-mile radius; do not leave property unattended more than 10 days. Keep vehicles on existing or designated roads and use sites that are already disturbed.",
+   "cite": "43 CFR 8365.1-2; 43 CFR 8365.1-6 (BLM Nevada supplementary rule: occupancy stay limitation, 14 days in a 28-day interval, relocate at least 25 miles)",
+   "source_url": "https://www.blm.gov/southern-nevada-district-recreation",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-usfs-dispersed",
+   "applies": {
+    "cls": "USFS"
+   },
+   "answer": "yes",
+   "headline": "Yes outside developed sites: 14 days in any 30, drive only on roads the motor vehicle use map shows.",
+   "text": "Dispersed camping is allowed on most national forest land in Nevada (Humboldt-Toiyabe) outside developed recreation sites and special closures. The forest-wide order limits camping to 14 days within any 30-day period. Motor vehicles may only use roads shown on the ranger district's Motor Vehicle Use Map, which also shows where you may pull off a road to camp; the Lake Tahoe Basin and parts of the Spring Mountains have stricter rules.",
+   "cite": "36 CFR 261.58(a); Humboldt-Toiyabe NF forest-wide Camping Occupancy and Use Restrictions order (2024); 36 CFR 261.13 and 212.51 (motor vehicle use map)",
+   "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-occupancy-and-use-restrictions-forest-wide",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-nps-designated",
+   "applies": {
+    "cls": "NPS"
+   },
+   "answer": "check",
+   "headline": "Check first: National Park Service land allows camping only in designated sites or areas.",
+   "text": "In National Park Service units camping is allowed only in sites or areas the superintendent has designated, and many need a fee or permit. Vehicles must stay on park roads. Look up the park's own camping and backcountry rules before you stay.",
+   "cite": "36 CFR 2.10(a), (b)(10); 36 CFR 4.10 (vehicles on park roads only)",
+   "source_url": "https://www.ecfr.gov/current/title-36/section-2.10",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-fws-closed-unless-open",
+   "applies": {
+    "cls": "FWS"
+   },
+   "answer": "check",
+   "headline": "Check first: wildlife refuges are closed to camping unless the refuge has opened a specific area.",
+   "text": "National wildlife refuges are closed to any use, including camping, until the refuge opens it by regulation, sign or permit. Where a refuge allows camping it is only in the named campgrounds or along the designated roads. Vehicles are limited to designated routes.",
+   "cite": "50 CFR 25.21 and 26.21 (closed unless opened; trespass); 50 CFR 26.31-26.33 (public recreation); 50 CFR 27.31 (vehicles on designated routes)",
+   "source_url": "https://www.ecfr.gov/current/title-50/part-26",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-bor",
+   "applies": {
+    "cls": "BOR"
+   },
+   "answer": "check",
+   "headline": "Check first: Reclamation land is often closed around dams and canals; where open, 14 days in any 30.",
+   "text": "Bureau of Reclamation land is open to camping only where it is not closed or posted as a special use area, and much of it around dams, canals and power facilities is closed. Where camping is allowed the limit is 14 days in any 30 consecutive days at one location (current text adds a move of at least 10 miles afterwards). Find out who manages the site, since many Reclamation reservoirs are run by another agency with its own rules.",
+   "cite": "43 CFR 423.33 (camping); 43 CFR 423.10-423.13 (closures); 43 CFR 429.4",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-423.33",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": 10
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-dod-closed",
+   "applies": {
+    "cls": "DOD"
+   },
+   "answer": "no",
+   "headline": "No: military land is closed to the public.",
+   "text": "Military bases, bombing ranges and depots are closed to public entry and camping. Entering without authorization is a federal offense and ranges can hold unexploded ordnance. Do not cross posted range boundaries, even on old roads.",
+   "cite": "18 U.S.C. 1382 (entering military property); 50 U.S.C. 797 (security regulations)",
+   "source_url": "https://www.govinfo.gov/app/details/USCODE-2023-title18/USCODE-2023-title18-partI-chap67-sec1382",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-doe-closed",
+   "applies": {
+    "cls": "DOE"
+   },
+   "answer": "no",
+   "headline": "No: Department of Energy land is closed to the public.",
+   "text": "Department of Energy sites such as the Nevada National Security Site are closed to public entry. Unauthorized entry past the posted boundary is a federal offense. There is no public camping.",
+   "cite": "42 U.S.C. 2278a; 10 CFR Part 860 (trespassing on Department of Energy property)",
+   "source_url": "https://www.ecfr.gov/current/title-10/part-860",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-tribal",
+   "applies": {
+    "cls": "TRIBAL"
+   },
+   "answer": "no",
+   "headline": "No, unless the tribe gives permission or sells you a permit.",
+   "text": "Tribal land is not public land and each tribe sets its own rules. Camping needs the tribe's permission, usually a paid tribal permit at named sites (for example Pyramid Lake). Without that, staying overnight is trespass under tribal and state law.",
+   "cite": "Tribal law of the governing tribe; 25 U.S.C. 1302 (tribal self-government); NRS 207.200 (trespass)",
+   "source_url": "https://www.leg.state.nv.us/nrs/NRS-207.html#NRS207Sec200",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-state-park-designated",
+   "applies": {
+    "cls": "STATE_PARK"
+   },
+   "answer": "check",
+   "headline": "Check first: Nevada state parks allow camping only in designated camping areas, for a fee.",
+   "text": "In a Nevada state park you may camp only in an area designated for camping, not in day-use areas, unless the park supervisor approves. The limit is 14 days in any 30-day period (7 days at some parks) and a nightly camping fee applies on top of entrance fees. Vehicles stay on park roads and in campsites.",
+   "cite": "NAC 407.080 (camping); NAC 407.055 (fees); NRS 407.065",
+   "source_url": "https://www.leg.state.nv.us/nac/NAC-407.html",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-state-wildlife",
+   "applies": {
+    "cls": "STATE_WILDLIFE"
+   },
+   "answer": "check",
+   "headline": "Check first: no camping in state wildlife management areas except at the sites NDOW names.",
+   "text": "Camping is prohibited in Nevada wildlife management areas except at the specific sites the regulation lists for certain areas (for example Humboldt, Fernley, Overton, Bruneau River, Steptoe Valley, Mason Valley). Camping gear, including trailers, may not stay more than 8 days. Campfires are allowed only where the regulation permits and subject to fire restrictions.",
+   "cite": "NAC 504.145 (camping); NAC 504.140 (campfires)",
+   "source_url": "https://www.leg.state.nv.us/nac/NAC-504.html",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 8,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-state-land",
+   "applies": {
+    "cls": "STATE"
+   },
+   "answer": "check",
+   "headline": "Check first: other state land is not open camping land; ask the agency that manages it.",
+   "text": "State-owned land outside parks and wildlife areas (state trust parcels, university, prison, highway and other agency land) has no general right to camp. Use needs authorization from the State Land Registrar or the agency that holds the parcel. Treat it as closed until you have confirmed otherwise.",
+   "cite": "NRS 322.100, 322.1003 (authorization for use of state land); NAC 321.030",
+   "source_url": "https://www.leg.state.nv.us/nrs/NRS-322.html",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-local",
+   "applies": {
+    "cls": "LOCAL"
+   },
+   "answer": "check",
+   "headline": "Check first: county and city land allows camping only in an official campground.",
+   "text": "County and city land is governed by local code, and camping is normally allowed only in a developed campground the county or city runs. Clark County (since Feb. 1, 2025), the City of Las Vegas and Washoe County make camping or sleeping in public places a misdemeanor. Look for a posted campground and its rules before staying.",
+   "cite": "Clark County public camping ordinance (adopted Nov. 2024, effective Feb. 1, 2025); Las Vegas Municipal Code ch. 10.86; Washoe County Code ch. 50 (2024 camping ordinance)",
+   "source_url": "https://www.clarkcountynv.gov/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-private",
+   "applies": {
+    "cls": "PRIVATE"
+   },
+   "answer": "no",
+   "headline": "No: private land, or land we cannot identify, needs the owner's permission.",
+   "text": "Camping on private land without the owner's permission is trespass, a misdemeanor in Nevada. Land counts as posted if it is fenced, signed, or marked with fluorescent orange paint, or if you have been told to leave. Land with no ownership data is treated the same way.",
+   "cite": "NRS 207.200 (unlawful trespass upon land; warning against trespassing)",
+   "source_url": "https://www.leg.state.nv.us/nrs/NRS-207.html#NRS207Sec200",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-other-fed",
+   "applies": {
+    "cls": "OTHER_FED"
+   },
+   "answer": "check",
+   "headline": "Check first: this federal land is not a recreation agency's and is usually not open to camping.",
+   "text": "Other federal land (for example Bureau of Indian Affairs, Agricultural Research Service, FAA or Corps of Engineers sites) has no general camping rule. Most of it is closed or needs the managing agency's permission. Find the managing agency before you stay.",
+   "cite": "Managing agency's regulations (for example 36 CFR Part 327 for Corps of Engineers projects)",
+   "source_url": "https://www.ecfr.gov/current/title-36/part-327",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-wilderness",
+   "applies": {
+    "kind": "WILDERNESS"
+   },
+   "answer": "yes",
+   "headline": "On foot or horseback only: no motor vehicles, bikes or carts in designated wilderness.",
+   "text": "Backpack camping is generally allowed in designated wilderness, subject to the managing agency's stay limit (14 days on BLM and national forest wilderness in Nevada). Motor vehicles, motorized equipment and mechanical transport, including bicycles, are prohibited, so you cannot drive or car camp inside the boundary. Park at the boundary on a legal road and walk in.",
+   "cite": "16 U.S.C. 1133(c) (Wilderness Act sec. 4(c)); 43 CFR 6302.20 (BLM); 36 CFR 261.18 (Forest Service)",
+   "source_url": "https://www.govinfo.gov/app/details/USCODE-2023-title16/USCODE-2023-title16-chap23-sec1133",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-wsa",
+   "applies": {
+    "kind": "WSA"
+   },
+   "answer": "yes",
+   "headline": "Yes for primitive camping: vehicles only on the routes that already existed, no new tracks.",
+   "text": "Wilderness study areas stay open to primitive camping under the normal BLM limit of 14 days in any 28. Motor vehicles are limited to the primitive routes that existed when the area was designated; driving cross-country or making a new camp spur is prohibited. Leave no new disturbance.",
+   "cite": "FLPMA sec. 603(c), 43 U.S.C. 1782(c); BLM Manual 6330 (Management of Wilderness Study Areas); 43 CFR 8365.1-2",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-acec",
+   "applies": {
+    "kind": "ACEC"
+   },
+   "answer": "check",
+   "headline": "Check first: areas of critical environmental concern often limit or ban camping.",
+   "text": "An area of critical environmental concern is managed under its own plan to protect a specific resource. Many limit camping to designated sites or ban it and restrict vehicles to designated routes. Check the field office's rule for this ACEC before you camp.",
+   "cite": "43 U.S.C. 1712(c)(3); 43 CFR 1610.7-2; the ACEC's resource management plan and any supplementary rules under 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/programs/planning-and-nepa/planning-101/special-planning-designations/acec",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-nca",
+   "applies": {
+    "kind": "NCA"
+   },
+   "answer": "check",
+   "headline": "Check first: national conservation areas have their own camping rules.",
+   "text": "Each BLM national conservation area is run under its own plan. Some allow normal dispersed camping, others allow it only in a campground or with a permit. Vehicles must stay on designated routes.",
+   "cite": "The area's establishing Act and resource management plan; 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-nm",
+   "applies": {
+    "kind": "NM"
+   },
+   "answer": "check",
+   "headline": "Check first: national monuments have their own camping rules.",
+   "text": "National monuments are managed under their proclamation and plan. BLM monuments in Nevada generally allow dispersed camping at existing sites along designated roads; National Park Service monuments generally do not. Vehicles must stay on designated roads.",
+   "cite": "The monument's proclamation and management plan; 43 CFR 8365.1-6 or 36 CFR 2.10",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-nra",
+   "applies": {
+    "kind": "NRA"
+   },
+   "answer": "check",
+   "headline": "Check first: national recreation areas limit camping to designated places.",
+   "text": "National recreation areas have unit rules that confine camping to campgrounds or mapped backcountry sites and often set shorter stay limits. Look up the unit's rules.",
+   "cite": "36 CFR 2.10 (National Park Service units); 36 CFR 261.58 and forest orders (Forest Service units)",
+   "source_url": "https://www.ecfr.gov/current/title-36/section-2.10",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-np-unit",
+   "applies": {
+    "kind": "NP_UNIT"
+   },
+   "answer": "check",
+   "headline": "Check first: in a national park unit, camp only in designated sites or areas.",
+   "text": "Camping in a National Park Service unit is allowed only in sites or areas the superintendent has designated, often with a fee or permit. Vehicles stay on park roads. See the park's superintendent's compendium.",
+   "cite": "36 CFR 2.10; 36 CFR 1.5-1.7 (superintendent's compendium)",
+   "source_url": "https://www.ecfr.gov/current/title-36/section-2.10",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-refuge",
+   "applies": {
+    "kind": "REFUGE"
+   },
+   "answer": "check",
+   "headline": "Check first: refuges are closed to camping unless a specific area is opened.",
+   "text": "A national wildlife refuge is closed to camping unless the refuge has opened named campgrounds or roads. Vehicles are limited to designated routes.",
+   "cite": "50 CFR 25.21, 26.21, 27.31",
+   "source_url": "https://www.ecfr.gov/current/title-50/part-26",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-state-park",
+   "applies": {
+    "kind": "STATE_PARK"
+   },
+   "answer": "check",
+   "headline": "Check first: state parks allow camping only in designated camping areas, for a fee.",
+   "text": "Camp only in a designated camping area, 14 days in any 30-day period unless the park sets a shorter limit, and pay the nightly fee.",
+   "cite": "NAC 407.080; NAC 407.055",
+   "source_url": "https://www.leg.state.nv.us/nac/NAC-407.html",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-kind-closure",
+   "applies": {
+    "kind": "CLOSURE"
+   },
+   "answer": "no",
+   "headline": "No: this area is under a closure order.",
+   "text": "The managing agency has closed this area to entry or to camping by order. Camping here can be cited even though the surrounding land is open. Closures can be seasonal or temporary, so the order itself gives the dates.",
+   "cite": "43 CFR 8364.1 (BLM closure and restriction orders); 36 CFR 261.50, 261.53 (Forest Service orders); 36 CFR 1.5 (National Park Service)",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-8364.1",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-no-camp",
+   "applies": {
+    "kind": "NO_CAMP"
+   },
+   "answer": "no",
+   "headline": "No: camping is prohibited in this area.",
+   "text": "A standing order or supplementary rule prohibits camping or overnight occupancy in this area, even where day use is allowed.",
+   "cite": "43 CFR 8365.1-6 (BLM supplementary rules); 36 CFR 261.58(e) (Forest Service); 36 CFR 2.10 (National Park Service)",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-8365.1-6",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-developed-rec",
+   "applies": {
+    "kind": "DEVELOPED_REC"
+   },
+   "answer": "check",
+   "headline": "Check first: in a developed recreation site camp only in a marked campsite and pay any fee.",
+   "text": "Inside a developed recreation site you may camp only in places built or marked for camping; picnic areas, trailheads and parking lots are day use. Fees, reservations and the site's own stay limit apply.",
+   "cite": "43 CFR 8365.2-3 (BLM developed sites); 36 CFR 261.16 (Forest Service developed recreation sites); 36 CFR 2.10 (National Park Service)",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-8365.2-3",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-kind-special-rule",
+   "applies": {
+    "kind": "SPECIAL_RULE"
+   },
+   "answer": "check",
+   "headline": "Check first: a local rule changes the normal camping rules here.",
+   "text": "This area has a supplementary rule or order (shorter stay limit, designated sites only, fee, or seasonal restriction). Read the unit's rule before camping.",
+   "cite": "43 CFR 8365.1-6; 36 CFR 261.50",
+   "source_url": "https://www.ecfr.gov/current/title-43/section-8365.1-6",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-unit-htnf",
+   "applies": {
+    "unit": "Humboldt-Toiyabe National Forest"
+   },
+   "answer": "yes",
+   "headline": "Yes outside developed sites: 14 days in any 30; drive only where the motor vehicle use map allows.",
+   "text": "Dispersed camping is allowed across most of the Humboldt-Toiyabe outside developed recreation sites and ordered closures. A forest-wide order prohibits camping more than 14 days within any 30-day period. Each ranger district has its own Motor Vehicle Use Map showing the roads open to vehicles and those where you may drive off to a dispersed campsite.",
+   "cite": "Humboldt-Toiyabe NF forest-wide Camping Occupancy and Use Restrictions order (April 2024), 36 CFR 261.58(a); 36 CFR 261.13",
+   "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-occupancy-and-use-restrictions-forest-wide",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Humboldt-Toiyabe National Forests",
+    "Humboldt National Forest",
+    "Toiyabe National Forest"
+   ]
+  },
+  {
+   "id": "nv-unit-spring-mountains",
+   "applies": {
+    "unit": "Spring Mountains National Recreation Area"
+   },
+   "answer": "check",
+   "headline": "Check first: no dispersed camping in the Kyle, Lee and Deer Creek canyon corridors; allowed on the back roads.",
+   "text": "Around Mt. Charleston, camping in the Kyle Canyon, Lee Canyon and Deer Creek corridors is limited to developed campgrounds, and Lee Canyon Meadows is closed to camping by order. Dispersed camping is used on the outlying roads such as Lovell Canyon, Mack's Canyon, Champion Road and Cold Creek, at existing sites on roads the motor vehicle use map shows open. The limit is 14 days in any 30, and fire restrictions apply year-round in the recreation area.",
+   "cite": "36 CFR 261.58; Humboldt-Toiyabe forest-wide camping order (14 days in 30); Lee Canyon Meadows Occupancy and Use Restrictions order; Spring Mountains NRA year-round fire restriction order; 36 CFR 261.13",
+   "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/recreation/spring-mountains-national-recreation-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Spring Mountains NRA",
+    "Mt. Charleston",
+    "Mount Charleston"
+   ]
+  },
+  {
+   "id": "nv-unit-lee-canyon-meadows",
+   "applies": {
+    "unit": "Lee Canyon Meadows"
+   },
+   "answer": "no",
+   "headline": "No: Lee Canyon Meadows is closed to camping.",
+   "text": "A Forest Service order for Lee Canyon Meadows prohibits camping, fires, vehicles off system roads and groups of 25 or more. Use a developed campground in Lee Canyon instead.",
+   "cite": "Humboldt-Toiyabe NF order: Occupancy and Use Restrictions, Lee Canyon Meadows, Spring Mountains NRA (36 CFR 261.58(e))",
+   "source_url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/occupancy-and-use-restrictions-lee-canyon-meadows-spring-mountains",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-mt-charleston-wilderness",
+   "applies": {
+    "unit": "Mt. Charleston Wilderness"
+   },
+   "answer": "yes",
+   "headline": "On foot only: 14-day limit, no campfires, no vehicles.",
+   "text": "Backpack camping is allowed in the Mt. Charleston Wilderness for up to 14 days with groups of 12 or fewer. Campfires are not allowed; use a camp stove. No motor vehicles or bicycles.",
+   "cite": "16 U.S.C. 1133(c); Mt. Charleston Wilderness management rules (BLM/Forest Service fact sheet)",
+   "source_url": "https://www.blm.gov/sites/blm.gov/files/uploads/Programs_NationalConservationLands_WildernessAreas_NV_Mt.%20Charleston%20Wilderness%20Fact%20Sheet%20Web%20Opt.pdf",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Mount Charleston Wilderness"
+   ]
+  },
+  {
+   "id": "nv-unit-ltbmu",
+   "applies": {
+    "unit": "Lake Tahoe Basin Management Unit"
+   },
+   "answer": "no",
+   "headline": "No dispersed camping in the Tahoe Basin: camp only in a listed campground.",
+   "text": "On national forest land in the Lake Tahoe Basin, camping and overnight stays are prohibited except in the campgrounds listed in the forest order (for example Nevada Beach and Zephyr Cove on the Nevada side). Dispersed and vehicle camping are not permitted. Listed campgrounds have a 14-day per calendar year limit.",
+   "cite": "Lake Tahoe Basin Management Unit Forest Order 19-24-05, Camping/Overnight Stay Restriction (36 CFR 261.58(e)), effective June 28, 2024 through 2027",
+   "source_url": "https://www.fs.usda.gov/r05/laketahoebasin/alerts/camping-overnight-stay-restriction",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "LTBMU",
+    "Lake Tahoe Basin"
+   ]
+  },
+  {
+   "id": "nv-unit-red-rock",
+   "applies": {
+    "unit": "Red Rock Canyon National Conservation Area"
+   },
+   "answer": "check",
+   "headline": "No roadside camping: only the Red Rock Canyon Campground, or a backcountry permit.",
+   "text": "Camping is allowed at the developed Red Rock Canyon Campground on State Route 159 (fee, closed June 1 to August 31). Camping is not permitted on the 13-Mile Scenic Drive, along the base of the escarpment or in the canyons; backcountry and overnight climbing camps need a permit from the BLM. Vehicles stay on designated roads.",
+   "cite": "BLM Red Rock Canyon NCA supplementary rules (43 CFR 8365.1-6); Red Rock Canyon NCA Resource Management Plan",
+   "source_url": "https://www.blm.gov/nevada/red-rock-canyon-nca/recreation",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Red Rock Canyon NCA",
+    "Red Rock Canyon"
+   ]
+  },
+  {
+   "id": "nv-unit-sloan",
+   "applies": {
+    "unit": "Sloan Canyon National Conservation Area"
+   },
+   "answer": "check",
+   "headline": "Check first: no car camping; backpack camping only in the wilderness and far south-east part.",
+   "text": "Sloan Canyon is managed mainly for day use next to Henderson. Overnight backpack camping is reported as allowed only in the North McCullough Wilderness and the south-eastern part of the area, not in the part inside the Las Vegas Valley, and there are no drive-in campsites. Call the BLM Red Rock/Sloan Field Office (702-515-5350) before planning a night here.",
+   "cite": "Sloan Canyon NCA Resource Management Plan (2006); BLM Las Vegas Valley occupancy and camping closure; 43 CFR 8365.1-6",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada/sloan-canyon-nca",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "secondary_excerpt",
+   "aliases": [
+    "Sloan Canyon NCA"
+   ]
+  },
+  {
+   "id": "nv-unit-lv-valley-closure",
+   "applies": {
+    "unit": "Las Vegas Valley Camping Closure"
+   },
+   "answer": "no",
+   "headline": "No: BLM land in and around the Las Vegas Valley is closed to camping.",
+   "text": "The BLM Las Vegas Field Office closed selected public land in Clark County, chiefly the urban Las Vegas Valley, to occupancy and camping to stop long-term occupancy. Camping and leaving vehicles or property overnight are prohibited there unless the field office has designated a site. The current closure map is on the Southern Nevada District recreation page.",
+   "cite": "BLM Las Vegas Field Office Occupancy and Camping Closure, Federal Register Feb. 26, 1998 (FR Doc. 98-4929); 43 CFR 8364.1",
+   "source_url": "https://www.blm.gov/southern-nevada-district-recreation",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Las Vegas Valley",
+    "Las Vegas Valley Disposal Boundary"
+   ]
+  },
+  {
+   "id": "nv-unit-logandale",
+   "applies": {
+    "unit": "Logandale Trails"
+   },
+   "answer": "yes",
+   "headline": "Yes: free camping at existing sites, 14-day stay limit.",
+   "text": "Camping is allowed at Logandale Trails at the established camping areas and existing sites. The BLM lists a 14-day stay limit and no fee. Keep vehicles on designated trails.",
+   "cite": "BLM Logandale Trails site rules; 43 CFR 8365.1-6 (14 days in 28)",
+   "source_url": "https://www.blm.gov/visit/logandale-trails",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Logandale Trails System"
+   ]
+  },
+  {
+   "id": "nv-unit-big-dune",
+   "applies": {
+    "unit": "Big Dune"
+   },
+   "answer": "yes",
+   "headline": "Yes: free dispersed camping around the dune, 14-day stay limit.",
+   "text": "Dispersed camping is allowed around Big Dune in the Amargosa Valley with a 14-day stay limit and no fee. There are no facilities or water. Parts of the dune area are protected for rare beetles, so obey any posted closures.",
+   "cite": "BLM Big Dune site rules; 43 CFR 8365.1-6 (14 days in 28)",
+   "source_url": "https://www.blm.gov/visit/big-dune-0",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Big Dune Recreation Area",
+    "Amargosa Big Dune"
+   ]
+  },
+  {
+   "id": "nv-unit-sand-mountain",
+   "applies": {
+    "unit": "Sand Mountain Recreation Area"
+   },
+   "answer": "check",
+   "headline": "Fee area: buy a pass first and camp only in the designated camping areas.",
+   "text": "Sand Mountain is a BLM fee site: $40 for 1 to 7 days or $90 for an annual pass, bought on Recreation.gov before you arrive (fees are waived on Tuesdays and Wednesdays). Camping is only allowed in the designated and defined camping areas, and you may not stay more than half an hour without a pass. Property left unattended is removed after 48 hours.",
+   "cite": "BLM Nevada supplementary rules for Sand Mountain Recreation Area (43 CFR 8365.1-6); Federal Lands Recreation Enhancement Act, 16 U.S.C. 6802; 43 CFR 2933",
+   "source_url": "https://www.blm.gov/visit/sand-mountain-recreation-area",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Sand Mountain"
+   ]
+  },
+  {
+   "id": "nv-unit-gold-butte",
+   "applies": {
+    "unit": "Gold Butte National Monument"
+   },
+   "answer": "yes",
+   "headline": "Yes: primitive camping at existing sites along designated roads, 14 days.",
+   "text": "Primitive dispersed camping is allowed in Gold Butte under the normal BLM limit of 14 days in any 28. Use sites that are already disturbed, such as Whitney Pocket, and keep vehicles on designated roads. There is no water or service.",
+   "cite": "Proclamation 9559 (Dec. 28, 2016); 43 CFR 8365.1-6 (BLM Nevada stay limit)",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada/gold-butte",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-unit-basin-range",
+   "applies": {
+    "unit": "Basin and Range National Monument"
+   },
+   "answer": "yes",
+   "headline": "Yes: free dispersed camping, 14-day maximum stay.",
+   "text": "Free dispersed camping is allowed throughout the monument for a maximum 14-day stay unless an area is posted closed to camping. There are no amenities or paved roads. Keep vehicles on existing designated roads.",
+   "cite": "Proclamation 9297 (July 10, 2015); 43 CFR 8365.1-6 (BLM Nevada stay limit)",
+   "source_url": "https://www.blm.gov/programs/national-conservation-lands/nevada/basin-and-range-national-monument",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-avi-kwa-ame",
+   "applies": {
+    "unit": "Avi Kwa Ame National Monument"
+   },
+   "answer": "yes",
+   "headline": "Yes on the BLM part: dispersed camping at existing sites along designated roads, 14 days.",
+   "text": "The BLM part of the monument stays open to dispersed camping under the normal limit of 14 days in any 28. Use existing sites and keep vehicles on designated roads. The National Park Service part (Lake Mead NRA) follows Lake Mead's designated-site rules.",
+   "cite": "Proclamation 10533 (Mar. 21, 2023); 43 CFR 8365.1-6 (BLM Nevada stay limit)",
+   "source_url": "https://www.blm.gov/avi-kwa-ame-national-monument",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-unit-black-rock",
+   "applies": {
+    "unit": "Black Rock Desert-High Rock Canyon Emigrant Trails National Conservation Area"
+   },
+   "answer": "yes",
+   "headline": "Yes almost everywhere; designated sites only in High Rock Canyon and Soldier Meadows.",
+   "text": "Camping is unrestricted across most of the conservation area under the normal BLM limit of 14 days in any 28. In High Rock Canyon and the Soldier Meadows area of critical environmental concern you must use the designated campsites. Fires are not allowed directly on the playa surface, and the playa is under a temporary closure around the Burning Man event each summer.",
+   "cite": "Black Rock Desert-High Rock Canyon Emigrant Trails NCA Act of 2000 and Resource Management Plan; BLM supplementary rules (43 CFR 8365.1-6); 43 CFR 8364.1 (temporary event closure)",
+   "source_url": "https://www.blm.gov/visit/black-rock-desert-high-rock-canyon-emigrant-trails-national-conservation-area",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": 25
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Black Rock Desert-High Rock Canyon Emigrant Trails NCA",
+    "Black Rock Desert"
+   ]
+  },
+  {
+   "id": "nv-unit-high-rock-canyon",
+   "applies": {
+    "unit": "High Rock Canyon"
+   },
+   "answer": "check",
+   "headline": "Designated campsites only in High Rock Canyon; the canyon closes seasonally.",
+   "text": "In High Rock Canyon camp only at the designated sites to protect bighorn sheep and nesting raptors. The canyon road is closed each year from late winter into spring. Vehicles stay on the canyon road.",
+   "cite": "BLM Black Rock Desert-High Rock Canyon NCA Resource Management Plan and supplementary rules (43 CFR 8365.1-6)",
+   "source_url": "https://www.blm.gov/visit/high-rock-canyon",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "secondary_excerpt",
+   "aliases": [
+    "High Rock Canyon ACEC"
+   ]
+  },
+  {
+   "id": "nv-unit-soldier-meadows",
+   "applies": {
+    "unit": "Soldier Meadows ACEC"
+   },
+   "answer": "check",
+   "headline": "Designated campsites only at Soldier Meadows.",
+   "text": "Within the Soldier Meadows area of critical environmental concern camp only in the designated campsites, to protect the hot springs and the desert dace. Vehicles stay on designated routes.",
+   "cite": "BLM Black Rock Desert-High Rock Canyon NCA Resource Management Plan and supplementary rules (43 CFR 8365.1-6)",
+   "source_url": "https://www.blm.gov/visit/black-rock-desert-high-rock-canyon-emigrant-trails-national-conservation-area",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Soldier Meadows"
+   ]
+  },
+  {
+   "id": "nv-unit-lake-mead",
+   "applies": {
+    "unit": "Lake Mead National Recreation Area"
+   },
+   "answer": "check",
+   "headline": "Check first: camp in a campground or at a primitive site shown on the park's backcountry road map.",
+   "text": "Vehicle camping is allowed only at developed campgrounds or in primitive areas designated on the park's approved backcountry road maps, and vehicles must stay on designated roads. Backcountry stays are limited to 15 days at one area, 30 days in a developed campground and 90 days in any 12 months. Some areas, such as Government Wash, are closed to overnight camping.",
+   "cite": "36 CFR 2.10; Lake Mead NRA Superintendent's Compendium (camping and backcountry use; closures)",
+   "source_url": "https://www.nps.gov/lake/learn/management/superintendent-s-compendium.htm",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 15,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt",
+   "aliases": [
+    "Lake Mead NRA"
+   ]
+  },
+  {
+   "id": "nv-unit-government-wash",
+   "applies": {
+    "unit": "Government Wash"
+   },
+   "answer": "no",
+   "headline": "No: Government Wash at Lake Mead is closed to overnight camping.",
+   "text": "The National Park Service restricted vehicle access and closed Government Wash to overnight camping in 2024. Day use rules are in the park's closure order.",
+   "cite": "36 CFR 1.5; Lake Mead NRA closure order for Government Wash (2024)",
+   "source_url": "https://www.nps.gov/lake/learn/news/lake-mead-national-recreation-area-announces-government-wash-vehicle-access-overnight-camping-restrictions.htm",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-great-basin",
+   "applies": {
+    "unit": "Great Basin National Park"
+   },
+   "answer": "check",
+   "headline": "Check first: campgrounds, the free primitive sites on Snake Creek Road, or permitted backcountry only.",
+   "text": "Camp in a developed campground (fee), at the free first-come primitive sites along Snake Creek Road, or in the backcountry away from roads. A free registration permit is mandatory for the Baker Lake, Johnson Lake and Snake Creek backcountry. Camping is prohibited in parking areas, at trailheads and along all other park roads; the campground stay limit is 14 days.",
+   "cite": "36 CFR 2.10; Great Basin NP Superintendent's Compendium and backcountry regulations",
+   "source_url": "https://www.nps.gov/grba/planyourvisit/camping-regulations.htm",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-death-valley",
+   "applies": {
+    "unit": "Death Valley National Park"
+   },
+   "answer": "check",
+   "headline": "Check first: roadside camping only on dirt roads, at least one mile from pavement, at used sites.",
+   "text": "Roadside camping is allowed in previously disturbed spots along authorized dirt roads at least one mile from the nearest paved road, developed area or day-use-only road; never along paved roads. A few roads require a free permit and designated sites, and camps must be 100 yards from water. The limit is 30 days per year (14 at Furnace Creek).",
+   "cite": "36 CFR 2.10; Death Valley NP Superintendent's Compendium (backcountry camping)",
+   "source_url": "https://www.nps.gov/deva/planyourvisit/backcamp.htm",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 30,
+    "window_days": 365,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-tule-springs",
+   "applies": {
+    "unit": "Tule Springs Fossil Beds National Monument"
+   },
+   "answer": "no",
+   "headline": "No: day use only, sunrise to sunset.",
+   "text": "Camping is not permitted in the monument, including overnight use of recreational vehicles. It is open during daylight hours only.",
+   "cite": "36 CFR 2.10; 36 CFR 1.5; Tule Springs Fossil Beds NM Superintendent's Compendium (2025)",
+   "source_url": "https://www.nps.gov/tusk/learn/management/laws-policies.htm",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-desert-nwr",
+   "applies": {
+    "unit": "Desert National Wildlife Refuge"
+   },
+   "answer": "check",
+   "headline": "Check first: car camp only in existing turnouts on the designated public roads, or at Desert Pass.",
+   "text": "Car camping is allowed along the designated public access roads, in existing turnouts only, and at Desert Pass Campground on Mormon Well Road; backpack camping is allowed away from roads. The limit is 14 consecutive days in any 28-day period, after which you must leave the refuge, and camps must be 100 yards from springs and water developments. The western part of the refuge inside the Nevada Test and Training Range is closed to the public.",
+   "cite": "50 CFR 26.21, 26.33; Desert National Wildlife Refuge rules and policies",
+   "source_url": "https://www.fws.gov/refuge/desert/visit-us/rules-policies",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 28,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Desert National Wildlife Range",
+    "Desert NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-sheldon",
+   "applies": {
+    "unit": "Sheldon National Wildlife Refuge"
+   },
+   "answer": "check",
+   "headline": "Designated campgrounds only, or a free backcountry permit; 14 days in 30.",
+   "text": "Camping is allowed year-round only in the refuge's designated campgrounds (such as Virgin Valley) or with a free backcountry camping permit. The limit is 14 days within a 30-day period. Camping on roads or in pull-offs is not allowed.",
+   "cite": "50 CFR 26.21, 26.33; Sheldon National Wildlife Refuge rules and policies",
+   "source_url": "https://www.fws.gov/refuge/sheldon/visit-us/rules-policies",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Sheldon NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-ash-meadows",
+   "applies": {
+    "unit": "Ash Meadows National Wildlife Refuge"
+   },
+   "answer": "no",
+   "headline": "No: day use only, overnight camping and parking are prohibited.",
+   "text": "Overnight camping and overnight parking are prohibited on the refuge. Trails and boardwalks are open sunrise to sunset.",
+   "cite": "50 CFR 26.21; Ash Meadows National Wildlife Refuge rules and policies",
+   "source_url": "https://www.fws.gov/refuge/ash-meadows/visit-us/rules-policies",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "primary_excerpt",
+   "aliases": [
+    "Ash Meadows NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-pahranagat",
+   "applies": {
+    "unit": "Pahranagat National Wildlife Refuge"
+   },
+   "answer": "check",
+   "headline": "Designated lakeside campsites only.",
+   "text": "Camping is allowed only at the designated campsites along Upper Pahranagat Lake, which now take reservations and a fee, with a 14-day limit. No camping elsewhere on the refuge.",
+   "cite": "50 CFR 26.21, 26.33; Pahranagat National Wildlife Refuge rules",
+   "source_url": "https://www.fws.gov/refuge/pahranagat",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": null,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Pahranagat NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-ruby-lake",
+   "applies": {
+    "unit": "Ruby Lake National Wildlife Refuge"
+   },
+   "answer": "no",
+   "headline": "No camping on the refuge; use the Forest Service campground next door.",
+   "text": "Camping and overnight parking are not allowed on Ruby Lake refuge. The nearest camping is the Forest Service South Ruby Campground and dispersed sites on adjoining national forest and BLM land.",
+   "cite": "50 CFR 26.21; Ruby Lake National Wildlife Refuge rules",
+   "source_url": "https://www.fws.gov/refuge/ruby-lake",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Ruby Lake NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-stillwater",
+   "applies": {
+    "unit": "Stillwater National Wildlife Refuge"
+   },
+   "answer": "check",
+   "headline": "Check first: camping only in the areas the refuge has opened.",
+   "text": "Stillwater allows primitive camping only in the parts of the refuge it has opened for it, with seasonal closures for waterfowl. Confirm the open areas with the refuge before staying.",
+   "cite": "50 CFR 26.21, 26.33; Stillwater National Wildlife Refuge rules",
+   "source_url": "https://www.fws.gov/refuge/stillwater",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Stillwater NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-moapa-valley",
+   "applies": {
+    "unit": "Moapa Valley National Wildlife Refuge"
+   },
+   "answer": "no",
+   "headline": "No: small day-use refuge, no camping.",
+   "text": "Moapa Valley refuge is open for limited day use only. There is no camping.",
+   "cite": "50 CFR 26.21; Moapa Valley National Wildlife Refuge rules",
+   "source_url": "https://www.fws.gov/refuge/moapa-valley",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Moapa Valley NWR"
+   ]
+  },
+  {
+   "id": "nv-unit-valley-of-fire",
+   "applies": {
+    "unit": "Valley of Fire State Park"
+   },
+   "answer": "check",
+   "headline": "Campgrounds only (Atlatl Rock, Arch Rock); 14 days in 30; fee.",
+   "text": "Camping is allowed only in the park's two campgrounds and three group sites, not at pullouts or trailheads. A limit of 14 days in a 30-day period is enforced and a nightly camping fee is charged on top of the entrance fee. The park closes to visitors December 1 to 14 each year.",
+   "cite": "NAC 407.080; NAC 407.350 (Valley of Fire State Park); NAC 407.055 (fees)",
+   "source_url": "https://parks.nv.gov/parks/valley-of-fire",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 14,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "primary_excerpt"
+  },
+  {
+   "id": "nv-unit-cave-lake",
+   "applies": {
+    "unit": "Cave Lake State Park"
+   },
+   "answer": "check",
+   "headline": "Campgrounds only; 7 days in any 30.",
+   "text": "Camp only in the designated campgrounds. Cave Lake has a shorter limit of 7 days in a 30-day period, and a nightly fee applies.",
+   "cite": "NAC 407.225; NAC 407.080",
+   "source_url": "https://www.leg.state.nv.us/nac/NAC-407.html",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 7,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-unit-spring-valley",
+   "applies": {
+    "unit": "Spring Valley State Park"
+   },
+   "answer": "check",
+   "headline": "Campgrounds only; 7 days in any 30.",
+   "text": "Camp only in the designated campgrounds. Spring Valley has a shorter limit of 7 days in a 30-day period, and a nightly fee applies.",
+   "cite": "NAC 407.340; NAC 407.080",
+   "source_url": "https://www.leg.state.nv.us/nac/NAC-407.html",
+   "checked": "2026-12-24",
+   "stay": {
+    "days": 7,
+    "window_days": 30,
+    "move_miles": null
+   },
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  },
+  {
+   "id": "nv-unit-pyramid-lake",
+   "applies": {
+    "unit": "Pyramid Lake Paiute Reservation"
+   },
+   "answer": "check",
+   "headline": "Tribal permit required; camp only at the beaches the tribe has opened.",
+   "text": "Pyramid Lake is on the Pyramid Lake Paiute Tribe's reservation. Camping needs a tribal camping permit and is allowed only at the designated beaches; some shoreline, including the Pyramid and Needles area, is closed to the public.",
+   "cite": "Pyramid Lake Paiute Tribe recreation regulations (tribal law)",
+   "source_url": "https://pyramidlake.us/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Pyramid Lake Indian Reservation",
+    "Pyramid Lake"
+   ]
+  },
+  {
+   "id": "nv-unit-nttr",
+   "applies": {
+    "unit": "Nevada Test and Training Range"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance. The range includes the closed western part of Desert National Wildlife Refuge.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "NTTR",
+    "Nellis Range",
+    "Nellis Air Force Range"
+   ]
+  },
+  {
+   "id": "nv-unit-nellis",
+   "applies": {
+    "unit": "Nellis Air Force Base"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Nellis AFB"
+   ]
+  },
+  {
+   "id": "nv-unit-creech",
+   "applies": {
+    "unit": "Creech Air Force Base"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Creech AFB"
+   ]
+  },
+  {
+   "id": "nv-unit-tonopah-test-range",
+   "applies": {
+    "unit": "Tonopah Test Range"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-unit-fallon-range",
+   "applies": {
+    "unit": "Fallon Range Training Complex"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance. The Bravo bombing ranges and Dixie Valley training area are posted; the 2023 expansion closed more land.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "FRTC",
+    "Bravo ranges",
+    "Naval Air Station Fallon"
+   ]
+  },
+  {
+   "id": "nv-unit-hawthorne",
+   "applies": {
+    "unit": "Hawthorne Army Depot"
+   },
+   "answer": "no",
+   "headline": "No: military range, closed to the public.",
+   "text": "Closed to public entry and camping; entering is a federal offense and ranges hold unexploded ordnance.",
+   "cite": "18 U.S.C. 1382; 50 U.S.C. 797; the range's public land withdrawal Act",
+   "source_url": "https://www.nellis.af.mil/",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory"
+  },
+  {
+   "id": "nv-unit-nnss",
+   "applies": {
+    "unit": "Nevada National Security Site"
+   },
+   "answer": "no",
+   "headline": "No: closed Department of Energy site.",
+   "text": "The Nevada National Security Site (former Nevada Test Site) is closed to the public. Crossing the posted boundary is a federal offense.",
+   "cite": "42 U.S.C. 2278a; 10 CFR Part 860",
+   "source_url": "https://www.ecfr.gov/current/title-10/part-860",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "memory",
+   "aliases": [
+    "Nevada Test Site",
+    "NNSS"
+   ]
+  },
+  {
+   "id": "nv-unit-burning-man-closure",
+   "applies": {
+    "unit": "Burning Man Event Closure Area"
+   },
+   "answer": "check",
+   "headline": "Seasonal: part of the Black Rock playa is closed around the Burning Man event.",
+   "text": "Each year the BLM temporarily closes and restricts public land on the Black Rock playa around the Burning Man event, roughly late July to early October. During that time camping there is limited to ticketed participants; outside the closure dates and area normal playa camping applies.",
+   "cite": "43 CFR 8364.1 (temporary closure and restriction order, published yearly in the Federal Register)",
+   "source_url": "https://www.blm.gov/press-release/bureau-land-management-issues-temporary-restrictions-black-rock-playa",
+   "checked": "2026-12-24",
+   "stay": null,
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  }
+ ],
+ "notices": [
+  {
+   "id": "nv-fire-restrictions",
+   "applies": {
+    "state": "NV"
+   },
+   "kind": "seasonal_order",
+   "headline": "Campfire rules change by season: check the current fire restriction stage before lighting anything.",
+   "text": "Nevada's federal and state land agencies issue fire restriction orders by region, usually from late spring to autumn. Stage 1 generally bans campfires and charcoal outside developed sites; higher stages ban them everywhere. The Spring Mountains NRA has year-round fire restrictions. Current orders for every agency are posted at nevadafireinfo.org/restrictions-and-closures.",
+   "cite": "43 CFR 9212.2 (BLM fire prevention orders); 36 CFR 261.52 (Forest Service); 36 CFR 2.13 (National Park Service); NRS chapter 472 (Nevada Division of Forestry)",
+   "source_url": "https://www.nevadafireinfo.org/restrictions-and-closures",
+   "checked": "2026-12-24",
+   "verified": false,
+   "evidence": "secondary_excerpt"
+  }
+ ]
+}
