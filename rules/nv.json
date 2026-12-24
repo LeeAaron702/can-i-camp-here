@@ -1,7 +1,7 @@
 {
  "state": "NV",
  "checked": "2026-12-24",
- "note": "verified=true means the key facts of the rule were read on the cited primary page, opened on 2026-12-24 (evidence=primary_opened). verified=false rules carry evidence: primary_partial = some facts read on an opened primary page, the rest named in the text as not confirmed; primary_excerpt = only a search excerpt of the primary page; secondary_excerpt = mirror, press or third-party text; memory = written from the researcher's knowledge. The engine matches applies.unit by exact normalised name and does not read aliases. outside_listed_sites on the Lake Tahoe rule is a hint for the engine: the answer away from a listed campground or corridor is no.",
+ "note": "verified=true means the key facts of the rule were read on the cited primary page, opened on 2026-12-24 (evidence=primary_opened). verified=false rules carry evidence: primary_partial = some facts read on an opened primary page, the rest named in the text as not confirmed; primary_excerpt = only a search excerpt of the primary page; secondary_excerpt = mirror, press or third-party text; memory = written from the researcher's knowledge. The engine matches applies.unit and aliases by exact normalised name. outside_listed_sites on the Lake Tahoe rule is a hint for the engine: the answer away from a listed campground or corridor is no.",
  "rules": [
   {
    "id": "nv-blm-dispersed",
@@ -512,13 +512,7 @@
    "checked": "2026-12-24",
    "stay": null,
    "verified": true,
-   "evidence": "primary_opened",
-   "aliases": [
-    "Peavine staging areas",
-    "Keystone staging area",
-    "Kings Canyon staging area",
-    "Dog Valley staging area"
-   ]
+   "evidence": "primary_opened"
   },
   {
    "id": "nv-unit-galena-creek-closure",
@@ -533,13 +527,7 @@
    "checked": "2026-12-24",
    "stay": null,
    "verified": true,
-   "evidence": "primary_opened",
-   "aliases": [
-    "Whites Creek",
-    "Thomas Creek",
-    "Jones Creek",
-    "Galena Creek"
-   ]
+   "evidence": "primary_opened"
   },
   {
    "id": "nv-unit-mt-charleston-wilderness",

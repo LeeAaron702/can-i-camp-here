@@ -10,8 +10,8 @@ Fish and Wildlife Service pages moved from `/refuge/<name>/visit-us/rules-polici
 `evidence` values: `primary_opened` (verified), `primary_partial` (some facts read on an opened primary page; the text says which were not),
 `primary_excerpt`, `secondary_excerpt`, `memory` (unchanged from the first pass, not opened).
 
-The engine matches `applies.unit` by exact normalised name against the pack's ownership name and overlay `name`/`unit`.
-It does **not** read `aliases`; they are kept as documentation only. No unit was renamed.
+The engine matches `applies.unit` and `aliases` by exact normalised name against the pack's ownership name and overlay `name`/`unit`.
+No unit was renamed and no alias was dropped.
 
 ## Pages opened and what each supports
 
@@ -65,7 +65,7 @@ It does **not** read `aliases`; they are kept as documentation only. No unit was
 - **nv-unit-red-rock:** removed the claim of a general backcountry camping permit and the "base of the escarpment" wording; the page offers only the campground and climbers' bivy and late exit permits.
 - **nv-unit-sand-mountain:** removed the 48-hour unattended property claim (not on the page).
 - **nv-bor:** the 10-mile move rule is in force.
-- **New rules:** nv-unit-inyo, nv-unit-anaho-island, nv-unit-carson-staging-closure, nv-unit-galena-creek-closure (the last two match no map feature yet: the pack has no polygon for them), nv-unit-lv-valley-srma (`check`; the pack's "Las Vegas Valley SRMA" overlay matched no rule because aliases are not read).
+- **New rules:** nv-unit-inyo, nv-unit-anaho-island, nv-unit-carson-staging-closure, nv-unit-galena-creek-closure (the last two match no map feature yet: the pack has no polygon for them), nv-unit-lv-valley-srma (`check`; the pack's "Las Vegas Valley SRMA" overlay matched no rule or alias; it is the recreation area, not the closure boundary, so it is not a `no`).
 - Nothing was removed.
 
 ## Still not verified
