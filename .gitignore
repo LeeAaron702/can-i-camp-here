@@ -1,6 +1,8 @@
 *.geojson
-data/
+data/raw/
 cache/
 .DS_Store
 node_modules/
 .env
+web/status.json
+__pycache__/
