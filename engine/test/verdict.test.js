@@ -444,9 +444,10 @@ test('D: a recreation management area with no rule is check; a named one takes i
 test('D: a public parcel in a built-up cell is check with the share stated; open desert stays yes', () => {
   // 4 x 4 cells of 0.25 degrees; only the cell holding (39.35, -116.9) is over the threshold
   const context = { builtup: { w: -117, s: 39, dx: 0.25, dy: 0.25, nx: 4, ny: 4, radius_m: 1500, levels: 20, threshold: 0.75, src: 'own',
-    rows: ['a4', 'kra2', 'a4', 'a4'] } };
+    rows: ['a4', 'kRa2', 'ara2', 'a4'] } };
   const p = makePack({ context });
   assert.deepStrictEqual([0, 1, 2, 3].map((i) => _internals.builtUp(p, -117 + 0.25 * i + 0.1, 39.3).share), [0.5, 0.85, 0, 0]);
+  assert.deepStrictEqual([0, 1].map((j) => _internals.builtUp(p, -116.7, 39.3 + 0.25 * j).town), [true, false]);
   const r = v(39.35, -116.7, p);
   assert.strictEqual(r.land.cls, 'BLM');
   assert.strictEqual(r.answer, 'check');
@@ -455,6 +456,9 @@ test('D: a public parcel in a built-up cell is check with the share stated; open
   assert.strictEqual(v(39.15, -116.9, p).answer, 'yes');               // share 0
   assert.strictEqual(v(39.35, -116.9, p).answer, 'yes');               // share 0.5: checkerboard, under the threshold
   assert.strictEqual(v(39.25, -116.75, p).answer, 'no');               // private stays no, not softened to check
+  // same share with no city or county land nearby (a ranch block, lower-case letter): still yes
+  const ranch = makePack({ context: { builtup: Object.assign({}, context.builtup, { rows: ['a4', 'kra2', 'a4', 'a4'] }) } });
+  assert.strictEqual(v(39.35, -116.7, ranch).answer, 'yes');
   const rules = { rules: [{ id: 'nv-built-up', applies: {}, answer: 'check', headline: 'Check first: built-up area', text: 'City bans apply.', cite: 'Local code' }] };
   const c = v(39.35, -116.7, p, rules);
   assert.strictEqual(c.reasons[0].ruleId, 'nv-built-up');

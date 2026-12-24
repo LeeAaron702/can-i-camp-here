@@ -314,17 +314,18 @@
 
   // Share (0..1) of private + local-government land within about 1.5 km, from the pack's grid; null when
   // the pack has no grid. Rows are run-length coded: a letter per level, then the run length if over 1.
+  // A capital letter means city or county land lies within the same distance (a town, not a ranch).
   function builtUp(pack, lon, lat) {
     var c = pack.context || (pack.meta && pack.meta.context), b = c && c.builtup;
     if (!b || !b.rows || !b.dx || !b.dy) return null;
     var i = Math.floor((lon - b.w) / b.dx), j = Math.floor((lat - b.s) / b.dy);
-    if (i < 0 || j < 0 || i >= b.nx || j >= b.rows.length) return { share: 0, threshold: b.threshold, radius_m: b.radius_m };
-    var row = b.rows[j], x = 0, level = 0, re = /([a-z])(\d*)/g, m;
+    if (i < 0 || j < 0 || i >= b.nx || j >= b.rows.length) return { share: 0, town: false, threshold: b.threshold, radius_m: b.radius_m };
+    var row = b.rows[j], x = 0, level = 0, town = false, re = /([a-zA-Z])(\d*)/g, m;
     while ((m = re.exec(row))) {
       x += m[2] ? +m[2] : 1;
-      if (i < x) { level = m[1].charCodeAt(0) - 97; break; }
+      if (i < x) { var c = m[1].charCodeAt(0); town = c < 97; level = c - (town ? 65 : 97); break; }
     }
-    return { share: level / (b.levels || 20), threshold: b.threshold, radius_m: b.radius_m || 1500, src: b.src };
+    return { share: level / (b.levels || 20), town: town, threshold: b.threshold, radius_m: b.radius_m || 1500, src: b.src };
   }
 
   // ---------- land lookup ----------
@@ -603,9 +604,9 @@
     // 9. Built-up area: a public parcel hemmed in by private and city land is not a plain yes.
     if (answer === 'yes') {
       var bu = builtUp(pack, lon, lat);
-      if (bu && typeof bu.threshold === 'number' && bu.share >= bu.threshold) {
+      if (bu && typeof bu.threshold === 'number' && bu.town && bu.share >= bu.threshold) {
         var br = ruleById(all, 'nv-built-up') || ruleById(all, 'built-up');
-        var fact = 'About ' + Math.round(bu.share * 100) + '% of the land within ' + (bu.radius_m / 1000) + ' km of this point is private or city/county land.';
+        var fact = 'About ' + Math.round(bu.share * 100) + '% of the land within ' + (bu.radius_m / 1000) + ' km of this point is private or city/county land, and city or county land lies within that distance.';
         answer = 'check';
         headline = (br && br.headline) || 'Check first: small public parcel inside a built-up area';
         res.reasons.unshift(br ? reasonFrom(br, sourceDate(pack, bu.src), fact)
