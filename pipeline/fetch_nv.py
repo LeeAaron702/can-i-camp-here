@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Download the raw public layers for the Nevada pack into data/raw/nv/.
 
-Sources are ArcGIS REST services of the BLM (gis.blm.gov) and the US Forest
-Service (apps.fs.usda.gov). Every layer is queried by Nevada's bounding box,
+Sources are ArcGIS REST services of the BLM (gis.blm.gov, national and Nevada
+state office), the US Forest Service (apps.fs.usda.gov) and the USGS Protected
+Areas Database of the US as hosted on services.arcgis.com (unit names for parks,
+refuges, military, tribal, state and local land). Every layer is queried by Nevada's bounding box,
 paged with resultOffset, as GeoJSON in WGS84. Downloads are cached: delete a
 file in data/raw/nv/ (or pass --force) to fetch it again.
 
@@ -16,6 +18,12 @@ RAW = os.path.join(ROOT, "data", "raw", "nv")
 BBOX = (-120.01, 34.99, -114.03, 42.01)  # Nevada, with a small margin
 BLM = "https://gis.blm.gov/arcgis/rest/services"
 FS = "https://apps.fs.usda.gov/arcx/rest/services/EDW"
+BLM_NV = "https://gis.blm.gov/nvarcgis/rest/services"
+PADUS = "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/PADUS_Protection_Status_by_GAP_Status_Code/FeatureServer/0"
+# PAD-US managers that the BLM ownership layer leaves unnamed or lumps together.
+PADUS_WHERE = ("MngNm_Desc IN ('National Park Service','U.S. Fish and Wildlife Service','Department of Defense',"
+               "'Department of Energy','American Indian Lands','Bureau of Reclamation','Army Corps of Engineers') "
+               "OR MngTp_Desc IN ('State','Local Government','Regional Agency Special District')")
 # Server-side generalisation in degrees (~7-9 m in Nevada): keeps borders honest.
 OFFSET = 0.00008
 
@@ -39,6 +47,13 @@ LAYERS = [
          fields="FET_TYPE,FET_SUBTYPE,FET_NAME,ADMIN_ST,UNIT_NAME,GIS_ACRES"),
     dict(id="blm_rec_camp_pts", name="BLM Recreation Sites: campgrounds (points)",
          url=BLM + "/recreation/BLM_Natl_Recs_pts/MapServer/2", fields="*", points=True),
+    dict(id="nv_sma_water", name="BLM Nevada Surface Management Agency: water bodies",
+         url=BLM_NV + "/BLM_Nevada_Surface_Management_Agency/BLM_Nevada_Surface_Management_Agency/MapServer/0",
+         where="ABBR='WTR'", fields="NAME,ABBR", bbox=False, by_id=True),
+    dict(id="padus_units", name="USGS Protected Areas Database of the US (PAD-US), named units of park, refuge, "
+                                "military, tribal, state and local managers",
+         url=PADUS, where=PADUS_WHERE, page=200,
+         fields="Category,FeatClass,Unit_Nm,Pub_Access,MngTp_Desc,MngNm_Desc,DesTp_Desc,GIS_Acres"),
     dict(id="fs_forests", name="USFS Administrative Forest Boundaries",
          url=FS + "/EDW_ForestSystemBoundaries_01/MapServer/0", fields="forestname,forestorgcode"),
     dict(id="fs_wilderness", name="USFS National Wilderness Areas",
